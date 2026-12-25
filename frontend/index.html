@@ -1,0 +1,2221 @@
+<!doctype html>
+<html lang="id" data-theme="feed">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PantauJalur — Kondisi Jalan & CCTV Malang Raya</title>
+    <meta name="description" content="Platform pantauan kondisi jalan, CCTV, dan aduan warga untuk wilayah Kota Malang dan Kota Batu." />
+    <meta property="og:title" content="PantauJalur — Kondisi Jalan & CCTV Malang Raya" />
+    <meta property="og:description" content="Pantau kondisi lalu lintas, genangan, jalan rusak, dan kamera CCTV Kota Malang & Kota Batu dalam satu halaman." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      }
+
+      :root,
+      [data-theme="feed"] {
+        --bg: #0D0F12;
+        --surface: #15181E;
+        --surface-elevated: rgba(21, 24, 30, 0.78);
+        --surface-soft: rgba(255, 255, 255, 0.035);
+        --accent: #C8F135;
+        --accent-soft: rgba(200, 241, 53, 0.13);
+        --accent-ink: #0D0F12;
+        --text-primary: #F3F4F6;
+        --text-secondary: #A1A7B3;
+        --text-muted: #767D8A;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+      }
+
+      [data-theme="cctv"] {
+        --bg: #090E14;
+        --surface: #101822;
+        --surface-elevated: rgba(16, 24, 34, 0.8);
+        --surface-soft: rgba(255, 255, 255, 0.035);
+        --accent: #22D3EE;
+        --accent-soft: rgba(34, 211, 238, 0.13);
+        --accent-ink: #071117;
+      }
+
+      [data-theme="lapor"] {
+        --bg: #120E0D;
+        --surface: #1C1513;
+        --surface-elevated: rgba(28, 21, 19, 0.82);
+        --surface-soft: rgba(255, 255, 255, 0.035);
+        --accent: #FF6B35;
+        --accent-soft: rgba(255, 107, 53, 0.14);
+        --accent-ink: #120E0D;
+      }
+
+      [data-theme="moderator"] {
+        --bg: #0F0D15;
+        --surface: #171321;
+        --surface-elevated: rgba(23, 19, 33, 0.82);
+        --surface-soft: rgba(255, 255, 255, 0.035);
+        --accent: #A78BFA;
+        --accent-soft: rgba(167, 139, 250, 0.14);
+        --accent-ink: #0F0D15;
+      }
+
+      html {
+        color-scheme: dark;
+        background-color: var(--bg);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background-color: var(--bg);
+        color: var(--text-primary);
+        transition: background-color 0.35s ease, color 0.35s ease;
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .theme-surface {
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .theme-surface-solid {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        transition: background-color 0.35s ease, border-color 0.35s ease;
+      }
+
+      .theme-chrome {
+        background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+        border-color: var(--border);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        transition: background-color 0.35s ease, border-color 0.35s ease;
+      }
+
+      .accent-btn {
+        background-color: var(--accent);
+        color: var(--accent-ink);
+        transition: background-color 0.35s ease, color 0.35s ease, opacity 0.15s ease, transform 0.15s ease;
+      }
+
+      .accent-btn:hover:not(:disabled) {
+        opacity: 0.92;
+      }
+
+      .accent-btn:active:not(:disabled) {
+        transform: scale(0.985);
+      }
+
+      .accent-text {
+        color: var(--accent);
+        transition: color 0.35s ease;
+      }
+
+      .accent-border-active {
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+        background-color: var(--accent-soft);
+        color: var(--text-primary);
+      }
+
+      .nav-link-desktop {
+        position: relative;
+        color: var(--text-secondary);
+        transition: color 0.2s ease;
+      }
+
+      .nav-link-desktop:hover {
+        color: var(--text-primary);
+      }
+
+      .nav-link-desktop[aria-current="page"] {
+        color: var(--text-primary);
+      }
+
+      .nav-link-desktop[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 2px;
+        border-radius: 999px;
+        background-color: var(--accent);
+        transition: background-color 0.35s ease;
+      }
+
+      .chip-btn {
+        border: 1px solid var(--border);
+        background-color: var(--surface-soft);
+        color: var(--text-secondary);
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      }
+
+      .chip-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .chip-btn[aria-pressed="true"] {
+        background-color: var(--accent-soft);
+        border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+        color: var(--accent);
+      }
+
+      .field-input {
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.26);
+        border: 1px solid var(--border);
+        color: var(--text-primary);
+        border-radius: 0.75rem;
+        padding: 0.7rem 0.9rem;
+        font-size: 0.925rem;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .field-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .field-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+
+      .field-highlight {
+        animation: fieldFlash 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes fieldFlash {
+        0% {
+          border-color: var(--accent);
+          box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+        100% {
+          border-color: var(--border);
+          box-shadow: 0 0 0 0 transparent;
+        }
+      }
+
+      .view-panel {
+        animation: panelIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes panelIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 9999px;
+        display: inline-block;
+        animation: spin 0.65s linear infinite;
+        flex-shrink: 0;
+      }
+
+      .ambient-glow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(640px circle at 12% -6%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
+          radial-gradient(520px circle at 92% 8%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 60%);
+        transition: background 0.45s ease;
+      }
+
+      .media-grid-pattern {
+        background-color: rgba(255, 255, 255, 0.025);
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .mobile-nav-item {
+        color: var(--text-muted);
+        transition: color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .mobile-nav-item[aria-current="page"] {
+        color: var(--accent);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="selection:bg-white/20 selection:text-white">
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <div class="relative z-10 min-h-dvh flex flex-col">
+      <!-- Desktop & Mobile Minimal Top Header -->
+      <header class="theme-chrome sticky top-0 z-30 border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-8">
+          <a href="#feed" data-nav="feed" class="font-display font-bold text-lg tracking-tight text-white whitespace-nowrap shrink-0">
+            PantauJalur
+          </a>
+
+          <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-7 text-sm font-medium">
+            <button type="button" data-nav="feed" aria-current="page" class="nav-link-desktop whitespace-nowrap shrink-0 cursor-pointer py-1">
+              Feed
+            </button>
+            <button type="button" data-nav="cctv" aria-current="false" class="nav-link-desktop whitespace-nowrap shrink-0 cursor-pointer py-1">
+              CCTV
+            </button>
+            <button type="button" data-nav="lapor" aria-current="false" class="nav-link-desktop whitespace-nowrap shrink-0 cursor-pointer py-1">
+              Lapor
+            </button>
+            <button type="button" data-nav="moderator" aria-current="false" class="nav-link-desktop whitespace-nowrap shrink-0 cursor-pointer py-1">
+              Moderator
+            </button>
+          </nav>
+
+          <button type="button" data-nav="lapor" class="accent-btn text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg whitespace-nowrap shrink-0 cursor-pointer min-h-[38px] md:min-h-[40px]">
+            Buat Laporan
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Application Container -->
+      <main id="app-main" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pt-9 md:pb-14">
+        <section id="view-feed" data-panel="feed" class="view-panel" aria-label="Beranda Laporan Warga"></section>
+        <section id="view-cctv" data-panel="cctv" class="view-panel hidden" aria-label="Pantauan Kamera CCTV"></section>
+        <section id="view-lapor" data-panel="lapor" class="view-panel hidden" aria-label="Formulir Laporan Jalan"></section>
+        <section id="view-moderator" data-panel="moderator" class="view-panel hidden" aria-label="Antrean Moderasi Laporan"></section>
+      </main>
+
+      <!-- Quiet Footer -->
+      <footer class="hidden md:block border-t border-white/8 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-6 flex items-center justify-between text-xs text-[var(--text-muted)]">
+          <span>PantauJalur — Prototipe pantauan jalan & aduan warga Kota Malang dan Kota Batu</span>
+          <span class="font-mono tabular-nums">Zona waktu WIB (UTC+7)</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav aria-label="Navigasi bawah" class="md:hidden theme-chrome fixed bottom-0 inset-x-0 z-40 border-t h-16 grid grid-cols-4 items-center px-1">
+      <button type="button" data-nav="feed" aria-current="page" class="mobile-nav-item flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h10M4 18h14" />
+        </svg>
+        <span class="text-[11px] font-medium whitespace-nowrap">Feed</span>
+      </button>
+      <button type="button" data-nav="cctv" aria-current="false" class="mobile-nav-item flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 10l4.5-2.5v9L16 14" />
+          <rect x="3" y="7" width="13" height="10" rx="2" />
+        </svg>
+        <span class="text-[11px] font-medium whitespace-nowrap">CCTV</span>
+      </button>
+      <button type="button" data-nav="lapor" aria-current="false" class="mobile-nav-item flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span class="text-[11px] font-medium whitespace-nowrap">Lapor</span>
+      </button>
+      <button type="button" data-nav="moderator" aria-current="false" class="mobile-nav-item flex flex-col items-center justify-center gap-1 min-h-[48px] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+          <path d="M9.5 12.2l1.8 1.8 3.6-3.8" />
+        </svg>
+        <span class="text-[11px] font-medium whitespace-nowrap">Moderator</span>
+      </button>
+    </nav>
+
+    <!-- CCTV Preview Modal -->
+    <div id="cctv-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="cctv-modal-title">
+      <div class="theme-surface-solid w-full max-w-3xl rounded-2xl overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p id="cctv-modal-code" class="font-mono text-xs text-[var(--text-muted)] tabular-nums"></p>
+            <h2 id="cctv-modal-title" class="font-display font-semibold text-lg text-white truncate"></h2>
+          </div>
+          <button type="button" id="cctv-modal-close" class="chip-btn rounded-lg px-3 py-2 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0 min-h-[40px]">
+            Tutup
+          </button>
+        </div>
+        <div id="cctv-modal-body" class="p-4 sm:p-5"></div>
+      </div>
+    </div>
+
+    <!-- Toast Region -->
+    <div id="toast-root" aria-live="polite" aria-atomic="true" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm md:w-80"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        // Data dummy ruas jalan, rute, laporan, kamera, dan log moderasi
+        const REGIONS = ["Semua", "Kota Malang", "Kota Batu"];
+        const TAGS = [
+          "Semua",
+          "Banjir",
+          "Macet",
+          "PJU Mati",
+          "Pohon Tumbang",
+          "Jalan Rusak",
+          "Parkir Liar"
+        ];
+
+        const ROAD_PRESETS = [
+          { name: "Jl. Soekarno-Hatta (Suhat)", region: "Kota Malang", coords: "-7.9438, 112.6156", keywords: ["suhat", "soekarno", "hatta", "soehat"] },
+          { name: "Jl. Galunggung", region: "Kota Malang", coords: "-7.9712, 112.6194", keywords: ["galunggung", "dieng"] },
+          { name: "Sawojajar", region: "Kota Malang", coords: "-7.9754, 112.6589", keywords: ["sawojajar", "danau toba", "ranupani"] },
+          { name: "Dinoyo", region: "Kota Malang", coords: "-7.9396, 112.6079", keywords: ["dinoyo", "mt haryono", "unisma"] },
+          { name: "Simpang UB", region: "Kota Malang", coords: "-7.9525, 112.6138", keywords: ["ub", "brawijaya", "veteran", "simpang ub"] },
+          { name: "Tlogomas", region: "Kota Malang", coords: "-7.9261, 112.6003", keywords: ["tlogomas", "umm", "landungsari"] },
+          { name: "Alun-Alun Batu", region: "Kota Batu", coords: "-7.8712, 112.5269", keywords: ["alun-alun batu", "alun alun batu", "batu", "alun"] },
+          { name: "Jalur Cangar", region: "Kota Batu", coords: "-7.7429, 112.5326", keywords: ["cangar", "pacet", "sumber brantas", "sendi"] }
+        ];
+
+        const ROUTE_CORRIDORS = [
+          { id: "r1", route: "Suhat - Dinoyo", status: "Padat", detail: "Antrean 450 m arah barat", level: "sedang" },
+          { id: "r2", route: "Tlogomas - Batu", status: "Lancar", detail: "Kecepatan rata-rata 42 km/jam", level: "ringan" },
+          { id: "r3", route: "Sawojajar - Pusat", status: "Lancar", detail: "Hambatan minor di putaran", level: "ringan" },
+          { id: "r4", route: "Cangar - Pacet", status: "Waspada", detail: "Cabang pohon & kabut tipis", level: "berat" }
+        ];
+
+        const INITIAL_REPORTS = [
+          {
+            id: "PL-2409",
+            title: "Genangan sedengkul di depan deretan kafe Jl. Soekarno-Hatta",
+            location: "Jl. Soekarno-Hatta (Suhat)",
+            region: "Kota Malang",
+            tag: "Banjir",
+            severity: "berat",
+            status: "terverifikasi",
+            coords: "-7.9438, 112.6156",
+            timestamp: "12 menit lalu",
+            reporter: "dimas.prtm",
+            description: "Air menutupi lajur kiri sepanjang kurang lebih 120 meter setelah hujan deras. Pengendara motor matik diimbau mengambil lajur tengah atau memutar lewat Jl. Candi Panggung.",
+            photo: "/src/assets/images/feed_suhat_flood_1798160117897.jpg",
+            photoAlt: "Genangan air hujan pada malam hari di ruas Jl. Soekarno-Hatta Malang",
+            votesStill: 47,
+            votesClear: 4
+          },
+          {
+            id: "PL-2408",
+            title: "Kepadatan arus sore di persimpangan Dinoyo arah Tlogomas",
+            location: "Dinoyo",
+            region: "Kota Malang",
+            tag: "Macet",
+            severity: "sedang",
+            status: "terverifikasi",
+            coords: "-7.9396, 112.6079",
+            timestamp: "28 menit lalu",
+            reporter: "nabila.f",
+            description: "Durasi lampu hijau terasa singkat untuk antrean dari arah Jl. MT Haryono. Arus merayap mulai depan pasar Dinoyo hingga mendekati jembatan.",
+            photo: "/src/assets/images/feed_dinoyo_traffic_1798160119257.jpg",
+            photoAlt: "Antrean motor dan mobil saat senja di simpang Dinoyo",
+            votesStill: 31,
+            votesClear: 8
+          },
+          {
+            id: "PL-2407",
+            title: "Dahan pinus tumbang menutup sebagian bahu jalan Jalur Cangar",
+            location: "Jalur Cangar",
+            region: "Kota Batu",
+            tag: "Pohon Tumbang",
+            severity: "berat",
+            status: "pending",
+            coords: "-7.7429, 112.5326",
+            timestamp: "41 menit lalu",
+            reporter: "bagas_btu",
+            description: "Satu dahan cukup besar jatuh di tikungan menjelang jembatan Sumber Brantas. Visibilitas terbatas karena kabut tebal, kendaraan besar perlu bergantian.",
+            photo: "/src/assets/images/feed_cangar_tree_1798160119938.jpg",
+            photoAlt: "Ranting pohon pinus roboh di bahu jalan berkabut jalur Cangar",
+            votesStill: 22,
+            votesClear: 2
+          },
+          {
+            id: "PL-2406",
+            title: "Lubang lebar tergenang air di sisi trotoar Jl. Galunggung",
+            location: "Jl. Galunggung",
+            region: "Kota Malang",
+            tag: "Jalan Rusak",
+            severity: "sedang",
+            status: "terverifikasi",
+            coords: "-7.9712, 112.6194",
+            timestamp: "1 jam lalu",
+            reporter: "raka.wjy",
+            description: "Kedalaman lubang sekitar 12 cm dan sulit terlihat ketika tertutup air. Dua pengendara motor sempat oleng karena mengerem mendadak di tepi kiri.",
+            photo: "/src/assets/images/feed_galunggung_road_1798160117514.jpg",
+            photoAlt: "Lubang aspal terisi air hujan di sisi Jl. Galunggung",
+            votesStill: 19,
+            votesClear: 1
+          },
+          {
+            id: "PL-2405",
+            title: "Parkir liar meluber ke lajur kiri dekat Alun-Alun Batu",
+            location: "Alun-Alun Batu",
+            region: "Kota Batu",
+            tag: "Parkir Liar",
+            severity: "ringan",
+            status: "pending",
+            coords: "-7.8712, 112.5269",
+            timestamp: "1 jam lalu",
+            reporter: "citra.ayu",
+            description: "Deretan mobil wisata parkir paralel melewati marka sehingga mobil lain dari arah Jl. Gajah Mada harus melambat di bundaran.",
+            photo: "",
+            photoAlt: "",
+            votesStill: 14,
+            votesClear: 6
+          },
+          {
+            id: "PL-2404",
+            title: "Tiga titik lampu PJU padam beruntun di kawasan Sawojajar",
+            location: "Sawojajar",
+            region: "Kota Malang",
+            tag: "PJU Mati",
+            severity: "sedang",
+            status: "pending",
+            coords: "-7.9754, 112.6589",
+            timestamp: "2 jam lalu",
+            reporter: "hendra.k",
+            description: "Ruas utama sekitar Danau Toba gelap sejak pukul 18.00. Warga mengandalkan lampu teras ruko dan sorot kendaraan.",
+            photo: "",
+            photoAlt: "",
+            votesStill: 27,
+            votesClear: 3
+          },
+          {
+            id: "PL-2403",
+            title: "Arus Tlogomas mulai lengang setelah penyeberangan kampus sepi",
+            location: "Tlogomas",
+            region: "Kota Malang",
+            tag: "Macet",
+            severity: "ringan",
+            status: "selesai",
+            coords: "-7.9261, 112.6003",
+            timestamp: "3 jam lalu",
+            reporter: "fikri.mlg",
+            description: "Kepadatan jam pulang kuliah di depan gerbang kampus sudah terurai normal. Kedua arah menuju Kota Batu terpantau lancar.",
+            photo: "",
+            photoAlt: "",
+            votesStill: 4,
+            votesClear: 29
+          },
+          {
+            id: "PL-2402",
+            title: "Antrean putar balik di Simpang UB arah Jl. Veteran",
+            location: "Simpang UB",
+            region: "Kota Malang",
+            tag: "Macet",
+            severity: "ringan",
+            status: "ditolak",
+            coords: "-7.9525, 112.6138",
+            timestamp: "4 jam lalu",
+            reporter: "tama.s",
+            description: "Laporan duplikat terkait kepadatan rutin jam masuk kuliah di persimpangan gerbang utama UB.",
+            photo: "/src/assets/images/cctv_ub_junction_1798160120743.jpg",
+            photoAlt: "Simpang empat depan Universitas Brawijaya Malang",
+            votesStill: 9,
+            votesClear: 18
+          }
+        ];
+
+        const INITIAL_CAMERAS = [
+          {
+            id: "CAM-MLG-01",
+            name: "Simpang UB — Veteran",
+            region: "Kota Malang",
+            coords: "-7.9525, 112.6138",
+            status: "online",
+            condition: "Arus sedang",
+            image: "/src/assets/images/cctv_ub_junction_1798160120743.jpg",
+            note: "Kamera tiang sisi utara mengarah ke gerbang utama dan penyeberangan."
+          },
+          {
+            id: "CAM-MLG-02",
+            name: "Jl. Soekarno-Hatta (Suhat)",
+            region: "Kota Malang",
+            coords: "-7.9438, 112.6156",
+            status: "online",
+            condition: "Hujan & genangan",
+            image: "/src/assets/images/feed_suhat_flood_1798160117897.jpg",
+            note: "Pantauan visual koridor kuliner dan lajur barat menuju jembatan."
+          },
+          {
+            id: "CAM-BTU-01",
+            name: "Bundaran Alun-Alun Batu",
+            region: "Kota Batu",
+            coords: "-7.8712, 112.5269",
+            status: "online",
+            condition: "Lancar",
+            image: "/src/assets/images/cctv_batu_square_1798160117381.jpg",
+            note: "Pantauan 180 derajat area bundaran alun-alun dan parkir tepi."
+          },
+          {
+            id: "CAM-MLG-03",
+            name: "Simpang Dinoyo",
+            region: "Kota Malang",
+            coords: "-7.9396, 112.6079",
+            status: "online",
+            condition: "Padat merayap",
+            image: "/src/assets/images/feed_dinoyo_traffic_1798160119257.jpg",
+            note: "Sudut pantau persimpangan lampu merah arah Tlogomas dan MT Haryono."
+          },
+          {
+            id: "CAM-BTU-02",
+            name: "Pos Pantau Jalur Cangar",
+            region: "Kota Batu",
+            coords: "-7.7429, 112.5326",
+            status: "offline",
+            condition: "Gangguan daya",
+            image: "/src/assets/images/feed_cangar_tree_1798160119938.jpg",
+            reason: "Kamera sedang offline / stream tidak tersedia",
+            detail: "Koneksi radio microwave terputus akibat cuaca lembap di sekitar Sumber Brantas.",
+            recoverable: true
+          },
+          {
+            id: "CAM-MLG-04",
+            name: "Koridor Sawojajar Raya",
+            region: "Kota Malang",
+            coords: "-7.9754, 112.6589",
+            status: "offline",
+            condition: "Pemeliharaan",
+            image: "",
+            reason: "Kamera sedang offline / stream tidak tersedia",
+            detail: "Perangkat sedang dijadwalkan untuk penggantian modul lensa malam.",
+            recoverable: false
+          },
+          {
+            id: "CAM-MLG-05",
+            name: "Tlogomas — Jembatan UMM",
+            region: "Kota Malang",
+            coords: "-7.9261, 112.6003",
+            status: "online",
+            condition: "Lancar",
+            image: "/src/assets/images/feed_galunggung_road_1798160117514.jpg",
+            note: "Kamera sisi kiri jalan memantau permukaan aspal dan arus dari arah Batu."
+          },
+          {
+            id: "CAM-MLG-06",
+            name: "Simpang Jl. Galunggung",
+            region: "Kota Malang",
+            coords: "-7.9712, 112.6194",
+            status: "offline",
+            condition: "Sinyal lemah",
+            image: "",
+            reason: "Kamera sedang offline / stream tidak tersedia",
+            detail: "Stream tidak merespons dalam 15 detik terakhir. Silakan coba muat ulang.",
+            recoverable: false
+          }
+        ];
+
+        const INITIAL_MOD_LOG = [
+          {
+            id: "LOG-103",
+            reportId: "PL-2409",
+            action: "Terverifikasi",
+            note: "Dikonfirmasi lewat pantauan CAM-MLG-02 dan 10+ voting warga.",
+            actor: "mod.arif",
+            time: "18:42 WIB"
+          },
+          {
+            id: "LOG-102",
+            reportId: "PL-2403",
+            action: "Selesai",
+            note: "Arus Tlogomas terpantau kembali normal pada jam 17.50.",
+            actor: "mod.sinta",
+            time: "17:55 WIB"
+          },
+          {
+            id: "LOG-101",
+            reportId: "PL-2402",
+            action: "Ditolak",
+            note: "Ditandai sebagai duplikat dari laporan kepadatan Simpang UB.",
+            actor: "mod.arif",
+            time: "17:20 WIB"
+          }
+        ];
+
+        // Manajemen state lokal
+        const state = {
+          activeTab: "feed",
+          regionFilter: "Semua",
+          tagFilter: "Semua",
+          searchQuery: "",
+          cctvFilter: "Semua",
+          modFilter: "Semua",
+          reports: INITIAL_REPORTS.map((r) => ({ ...r })),
+          cameras: INITIAL_CAMERAS.map((c) => ({ ...c })),
+          modLog: INITIAL_MOD_LOG.map((l) => ({ ...l })),
+          userVotes: {}, // { [reportId]: "still" | "clear" }
+          uploadedPhotoDataUrl: "",
+          uploadedPhotoName: "",
+          aiSummaryText: "",
+          aiParsedFields: [],
+          retryingCamId: null,
+          pendingActionKey: null,
+          lastCounter: 2410,
+          formDraft: {
+            title: "",
+            region: "Kota Malang",
+            tag: "Banjir",
+            severity: "sedang",
+            location: "Jl. Soekarno-Hatta (Suhat)",
+            coords: "-7.9438, 112.6156",
+            description: ""
+          }
+        };
+
+        // Utilitas format, escaping XSS, dan notifikasi toast
+        function escapeHtml(value) {
+          return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function currentWibClock() {
+          try {
+            return new Intl.DateTimeFormat("id-ID", {
+              timeZone: "Asia/Jakarta",
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+              hour12: false
+            }).format(new Date()).replace(/\./g, ":") + " WIB";
+          } catch {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} WIB`;
+          }
+        }
+
+        function currentWibShort() {
+          return currentWibClock().replace(/:\d{2}\sWIB$/, " WIB");
+        }
+
+        function showToast(message, tone = "neutral") {
+          const root = document.getElementById("toast-root");
+          if (!root) return;
+
+          const el = document.createElement("div");
+          el.className = "pointer-events-auto theme-surface-solid rounded-xl px-4 py-3 text-sm text-white shadow-xl flex items-center justify-between gap-3 transition-all duration-200";
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+
+          const accentColor =
+            tone === "success" ? "#4ADE80" :
+            tone === "warning" ? "#FBBF24" :
+            tone === "danger" ? "#F87171" :
+            "var(--accent)";
+
+          el.style.borderColor = `color-mix(in srgb, ${accentColor} 45%, rgba(255,255,255,0.1))`;
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "leading-snug";
+          textSpan.textContent = message;
+
+          const closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "text-xs text-[var(--text-muted)] hover:text-white cursor-pointer shrink-0 px-1";
+          closeBtn.textContent = "Tutup";
+          closeBtn.addEventListener("click", () => dismissToast(el));
+
+          el.appendChild(textSpan);
+          el.appendChild(closeBtn);
+          root.appendChild(el);
+
+          requestAnimationFrame(() => {
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+          });
+
+          const timer = setTimeout(() => dismissToast(el), 3400);
+          el.dataset.timerId = String(timer);
+        }
+
+        function dismissToast(el) {
+          if (!el || !el.parentElement) return;
+          if (el.dataset.timerId) clearTimeout(Number(el.dataset.timerId));
+          el.style.opacity = "0";
+          el.style.transform = "translateY(6px)";
+          setTimeout(() => {
+            if (el.parentElement) el.parentElement.removeChild(el);
+          }, 200);
+        }
+
+        function severityMeta(severity) {
+          if (severity === "berat") {
+            return {
+              label: "Berat",
+              cls: "bg-rose-500/15 text-rose-300 border border-rose-500/35"
+            };
+          }
+          if (severity === "sedang") {
+            return {
+              label: "Sedang",
+              cls: "bg-amber-500/15 text-amber-300 border border-amber-500/35"
+            };
+          }
+          return {
+            label: "Ringan",
+            cls: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+          };
+        }
+
+        function statusMeta(status) {
+          if (status === "terverifikasi") {
+            return { label: "Terverifikasi", cls: "text-sky-300" };
+          }
+          if (status === "selesai") {
+            return { label: "Selesai", cls: "text-emerald-300" };
+          }
+          if (status === "ditolak") {
+            return { label: "Ditolak", cls: "text-rose-300" };
+          }
+          return { label: "Pending", cls: "text-amber-300" };
+        }
+
+        function corridorBadge(level) {
+          if (level === "berat") return "text-rose-300";
+          if (level === "sedang") return "text-amber-300";
+          return "text-emerald-300";
+        }
+
+        function fallbackMediaMarkup(label, coords) {
+          return `
+            <div class="media-grid-pattern w-full h-full flex flex-col items-center justify-center p-5 text-center select-none">
+              <svg class="w-7 h-7 text-[var(--text-muted)] mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2.2" />
+              </svg>
+              <p class="text-xs font-medium text-[var(--text-secondary)] max-w-[220px] truncate">${escapeHtml(label)}</p>
+              <p class="font-mono text-[11px] text-[var(--text-muted)] mt-1 tabular-nums">${escapeHtml(coords)}</p>
+            </div>
+          `;
+        }
+
+        function renderReportMedia(report, isFeatured) {
+          const heightClass = isFeatured ? "aspect-[16/9] lg:aspect-[21/10]" : "aspect-[16/10]";
+          if (report.photo) {
+            return `
+              <div class="${heightClass} relative overflow-hidden rounded-xl bg-black/40 border border-white/8">
+                <img
+                  src="${escapeHtml(report.photo)}"
+                  alt="${escapeHtml(report.photoAlt || report.title)}"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  data-fallback-label="${escapeHtml(report.location)}"
+                  data-fallback-coords="${escapeHtml(report.coords)}"
+                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none"></div>
+                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-xs text-white/90">
+                  <span class="truncate font-medium">${escapeHtml(report.location)}</span>
+                  <button type="button" data-copy-coords="${escapeHtml(report.coords)}" class="font-mono text-[11px] text-white/85 hover:text-white bg-black/50 backdrop-blur-sm border border-white/15 rounded-md px-2 py-1 cursor-pointer tabular-nums whitespace-nowrap shrink-0">
+                    ${escapeHtml(report.coords)}
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="${heightClass} relative overflow-hidden rounded-xl border border-white/8">
+              ${fallbackMediaMarkup(report.location, report.coords)}
+              <button type="button" data-copy-coords="${escapeHtml(report.coords)}" class="absolute bottom-3 right-3 font-mono text-[11px] text-[var(--text-secondary)] hover:text-white bg-black/40 border border-white/10 rounded-md px-2 py-1 cursor-pointer tabular-nums whitespace-nowrap">
+                Salin GPS
+              </button>
+            </div>
+          `;
+        }
+
+        // Parser simulasi AI Chat-to-Report berbasis aturan lokal
+        function parseNaturalReport(rawText) {
+          const text = String(rawText || "").trim();
+          const lower = text.toLowerCase();
+
+          // Deteksi jalan / lokasi
+          let matchedPreset = null;
+          for (const preset of ROAD_PRESETS) {
+            if (preset.keywords.some((kw) => lower.includes(kw))) {
+              matchedPreset = preset;
+              break;
+            }
+          }
+
+          // Deteksi tag kendala
+          let tag = "Macet";
+          if (/banjir|genang|air|luap|selokan|sedengkul|sebetis|semata/.test(lower)) {
+            tag = "Banjir";
+          } else if (/pohon|tumbang|dahan|ranting|roboh|tutup jalan/.test(lower)) {
+            tag = "Pohon Tumbang";
+          } else if (/pju|lampu|gelap|padam|mati|penerangan/.test(lower)) {
+            tag = "PJU Mati";
+          } else if (/lubang|rusak|aspal|retak|anjlok|berlubang|bergelombang/.test(lower)) {
+            tag = "Jalan Rusak";
+          } else if (/parkir|liar|ngetem|bahu jalan|sembarangan|dobel/.test(lower)) {
+            tag = "Parkir Liar";
+          } else if (/macet|padat|antre|merayap|stuck|total|tersendat/.test(lower)) {
+            tag = "Macet";
+          }
+
+          // Deteksi tingkat keparahan
+          let severity = "sedang";
+          if (/parah|berat|total|sedengkul|sepaha|tutup total|lumpuh|bahaya|darurat|ambruk|dalam banget|kecelakaan/.test(lower)) {
+            severity = "berat";
+          } else if (/ringan|tipis|kecil|sebentar|lancar|sedikit|minor|agak/.test(lower)) {
+            severity = "ringan";
+          }
+
+          // Susun judul ringkas
+          const locationName = matchedPreset ? matchedPreset.name : "Jl. Soekarno-Hatta (Suhat)";
+          const regionName = matchedPreset ? matchedPreset.region : "Kota Malang";
+          const coords = matchedPreset ? matchedPreset.coords : "-7.9438, 112.6156";
+
+          const cleanedTitle = text.length > 68 ? text.slice(0, 65).trim() + "..." : text;
+          const formattedTitle =
+            cleanedTitle.charAt(0).toUpperCase() + cleanedTitle.slice(1);
+
+          const detectedFields = ["Judul", "Tag", "Tingkat Keparahan", "Deskripsi"];
+          if (matchedPreset) {
+            detectedFields.push("Wilayah", "Lokasi", "Koordinat GPS");
+          }
+
+          return {
+            title: formattedTitle,
+            region: regionName,
+            location: locationName,
+            coords,
+            tag,
+            severity,
+            description: `Laporan warga: ${text}. Kondisi terpantau membutuhkan perhatian pengguna jalan yang melintas di sekitar ${locationName}.`,
+            matched: Boolean(matchedPreset),
+            detectedFields
+          };
+        }
+
+        // Fungsi render per halaman
+        function renderFeed() {
+          const container = document.getElementById("view-feed");
+          if (!container) return;
+
+          const activeReports = state.reports.filter((r) => {
+            if (r.status === "ditolak") return false;
+            const matchRegion = state.regionFilter === "Semua" || r.region === state.regionFilter;
+            const matchTag = state.tagFilter === "Semua" || r.tag === state.tagFilter;
+            const q = state.searchQuery.trim().toLowerCase();
+            const matchQuery =
+              !q ||
+              r.title.toLowerCase().includes(q) ||
+              r.location.toLowerCase().includes(q) ||
+              r.tag.toLowerCase().includes(q) ||
+              r.id.toLowerCase().includes(q);
+            return matchRegion && matchTag && matchQuery;
+          });
+
+          const totalActive = state.reports.filter((r) => r.status !== "ditolak" && r.status !== "selesai").length;
+          const verifiedCount = state.reports.filter((r) => r.status === "terverifikasi").length;
+
+          const regionChips = REGIONS.map((reg) => `
+            <button type="button" data-region-filter="${escapeHtml(reg)}" aria-pressed="${state.regionFilter === reg}" class="chip-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer min-h-[38px]">
+              ${escapeHtml(reg)}
+            </button>
+          `).join("");
+
+          const tagChips = TAGS.map((tag) => `
+            <button type="button" data-tag-filter="${escapeHtml(tag)}" aria-pressed="${state.tagFilter === tag}" class="chip-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer min-h-[36px]">
+              ${escapeHtml(tag)}
+            </button>
+          `).join("");
+
+          const corridorItems = ROUTE_CORRIDORS.map((c) => `
+            <div class="flex items-start justify-between gap-3 py-2.5 border-b border-white/6 last:border-b-0">
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-white truncate">${escapeHtml(c.route)}</p>
+                <p class="text-xs text-[var(--text-muted)] truncate mt-0.5">${escapeHtml(c.detail)}</p>
+              </div>
+              <span class="text-xs font-medium whitespace-nowrap shrink-0 ${corridorBadge(c.level)}">${escapeHtml(c.status)}</span>
+            </div>
+          `).join("");
+
+          const reportCards = activeReports.length
+            ? activeReports.map((r, idx) => {
+                const isFeatured = idx === 0 && activeReports.length > 1;
+                const sev = severityMeta(r.severity);
+                const st = statusMeta(r.status);
+                const userVote = state.userVotes[r.id] || null;
+                const votingStill = state.pendingActionKey === `vote-still-${r.id}`;
+                const votingClear = state.pendingActionKey === `vote-clear-${r.id}`;
+
+                return `
+                  <article class="group theme-surface rounded-2xl p-4 sm:p-5 flex flex-col gap-4 ${isFeatured ? "lg:col-span-2" : ""}">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)] mb-1.5">
+                          <span class="font-mono tabular-nums text-[var(--text-secondary)]">${escapeHtml(r.id)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>${escapeHtml(r.region)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>${escapeHtml(r.tag)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span class="${st.cls}">${escapeHtml(st.label)}</span>
+                        </div>
+                        <h3 class="font-display font-semibold text-white leading-snug ${isFeatured ? "text-xl sm:text-2xl" : "text-lg"}" style="text-wrap: balance;">
+                          ${escapeHtml(r.title)}
+                        </h3>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shrink-0 ${sev.cls}">
+                        ${escapeHtml(sev.label)}
+                      </span>
+                    </div>
+
+                    ${renderReportMedia(r, isFeatured)}
+
+                    <p class="text-sm text-[var(--text-secondary)] leading-relaxed">${escapeHtml(r.description)}</p>
+
+                    <div class="mt-auto pt-3 border-t border-white/8 flex flex-wrap items-center justify-between gap-3">
+                      <div class="text-xs text-[var(--text-muted)] flex items-center gap-2 min-w-0">
+                        <span class="truncate">@${escapeHtml(r.reporter)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="font-mono tabular-nums whitespace-nowrap">${escapeHtml(r.timestamp)}</span>
+                      </div>
+
+                      <div class="flex items-center gap-2">
+                        <button
+                          type="button"
+                          data-vote="still"
+                          data-report-id="${escapeHtml(r.id)}"
+                          aria-pressed="${userVote === "still"}"
+                          ${votingStill ? "disabled" : ""}
+                          class="chip-btn rounded-lg px-3 py-2 text-xs font-medium inline-flex items-center gap-2 cursor-pointer whitespace-nowrap min-h-[38px] ${userVote === "still" ? "accent-border-active" : ""}"
+                        >
+                          ${votingStill ? '<span class="spinner"></span>' : ""}
+                          <span>Masih Terjadi</span>
+                          <span class="font-mono tabular-nums text-[var(--text-primary)]">${r.votesStill}</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-vote="clear"
+                          data-report-id="${escapeHtml(r.id)}"
+                          aria-pressed="${userVote === "clear"}"
+                          ${votingClear ? "disabled" : ""}
+                          class="chip-btn rounded-lg px-3 py-2 text-xs font-medium inline-flex items-center gap-2 cursor-pointer whitespace-nowrap min-h-[38px] ${userVote === "clear" ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200" : ""}"
+                        >
+                          ${votingClear ? '<span class="spinner"></span>' : ""}
+                          <span>Sudah Aman</span>
+                          <span class="font-mono tabular-nums text-[var(--text-primary)]">${r.votesClear}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")
+            : `
+              <div class="lg:col-span-3 theme-surface rounded-2xl p-8 sm:p-10 text-center">
+                <p class="font-display font-semibold text-lg text-white">Belum ada laporan untuk filter ini</p>
+                <p class="text-sm text-[var(--text-secondary)] mt-2 max-w-md mx-auto">
+                  Ubah filter wilayah atau tag kendala untuk melihat pantauan ruas jalan lain di Malang dan Batu.
+                </p>
+                <button type="button" id="reset-feed-filters" class="accent-btn mt-5 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer min-h-[40px]">
+                  Reset Filter
+                </button>
+              </div>
+            `;
+
+          container.innerHTML = `
+            <!-- Asymmetric Bento Hero + Route Summary Bar -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-7 items-stretch">
+              <div class="lg:col-span-8 theme-surface rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-5">
+                <div>
+                  <p class="text-xs font-medium text-[var(--text-muted)] mb-2">Malang & Batu · Pantauan Kondisi Jalan</p>
+                  <h1 class="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] leading-[1.1] tracking-tight text-white max-w-2xl" style="text-wrap: balance;">
+                    Cek kondisi jalanan sebelum gas berangkat.
+                  </h1>
+                  <p class="text-sm sm:text-[15px] text-[var(--text-secondary)] mt-3 max-w-xl leading-relaxed">
+                    Kumpulan laporan warga sekitar Soekarno-Hatta, Dinoyo, Sawojajar, sampai jalur Cangar. Bantu konfirmasi lewat tombol vote agar info tetap relevan.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/8">
+                  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <div class="flex items-baseline gap-2">
+                      <span class="font-mono font-semibold text-lg accent-text tabular-nums">${totalActive}</span>
+                      <span class="text-xs text-[var(--text-secondary)]">laporan aktif</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                      <span class="font-mono font-semibold text-lg text-white tabular-nums">${verifiedCount}</span>
+                      <span class="text-xs text-[var(--text-secondary)]">terverifikasi</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-nav="cctv" class="chip-btn px-3.5 py-2 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap min-h-[38px]">
+                      Lihat CCTV
+                    </button>
+                    <button type="button" data-nav="lapor" class="accent-btn px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap min-h-[38px]">
+                      Kirim Laporan
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="lg:col-span-4 theme-surface rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/8">
+                  <h2 class="font-display font-semibold text-base text-white">Ringkasan Rute</h2>
+                  <span class="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">${escapeHtml(currentWibShort())}</span>
+                </div>
+                <div class="mt-2 flex-1 flex flex-col justify-center">
+                  ${corridorItems}
+                </div>
+              </aside>
+            </div>
+
+            <!-- Interactive Filter Bar -->
+            <div class="flex flex-col gap-3 mb-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Filter wilayah">
+                  ${regionChips}
+                </div>
+                <div class="w-full sm:w-64">
+                  <label for="feed-search" class="sr-only">Cari jalan atau laporan</label>
+                  <input
+                    id="feed-search"
+                    type="search"
+                    value="${escapeHtml(state.searchQuery)}"
+                    placeholder="Cari Suhat, Dinoyo, Cangar..."
+                    class="field-input py-2 text-xs sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Filter jenis kendala">
+                ${tagChips}
+              </div>
+            </div>
+
+            <!-- Bento Feed Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${reportCards}
+            </div>
+          `;
+        }
+
+        function renderCctv() {
+          const container = document.getElementById("view-cctv");
+          if (!container) return;
+
+          const filters = ["Semua", "Online", "Offline", "Kota Malang", "Kota Batu"];
+          const filtered = state.cameras.filter((cam) => {
+            if (state.cctvFilter === "Online") return cam.status === "online";
+            if (state.cctvFilter === "Offline") return cam.status === "offline";
+            if (state.cctvFilter === "Kota Malang" || state.cctvFilter === "Kota Batu") {
+              return cam.region === state.cctvFilter;
+            }
+            return true;
+          });
+
+          const onlineCount = state.cameras.filter((c) => c.status === "online").length;
+          const offlineCount = state.cameras.length - onlineCount;
+
+          const filterButtons = filters.map((f) => `
+            <button type="button" data-cctv-filter="${escapeHtml(f)}" aria-pressed="${state.cctvFilter === f}" class="chip-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer min-h-[38px]">
+              ${escapeHtml(f)}
+            </button>
+          `).join("");
+
+          const cards = filtered.map((cam) => {
+            const isOnline = cam.status === "online";
+            const isRetrying = state.retryingCamId === cam.id;
+
+            if (isOnline) {
+              return `
+                <article class="group theme-surface rounded-2xl overflow-hidden flex flex-col">
+                  <div class="relative aspect-video bg-black/50 overflow-hidden">
+                    <img
+                      src="${escapeHtml(cam.image)}"
+                      alt="Tangkapan kamera ${escapeHtml(cam.name)}"
+                      referrerpolicy="no-referrer"
+                      loading="lazy"
+                      data-fallback-label="${escapeHtml(cam.name)}"
+                      data-fallback-coords="${escapeHtml(cam.coords)}"
+                      class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/35 pointer-events-none"></div>
+                    <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-white bg-black/55 backdrop-blur-sm border border-white/15 rounded-md px-2 py-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-300" aria-hidden="true"></span>
+                        Online
+                      </span>
+                      <span data-live-clock class="font-mono text-[11px] text-white/90 bg-black/55 backdrop-blur-sm border border-white/15 rounded-md px-2 py-1 tabular-nums">
+                        ${escapeHtml(currentWibClock())}
+                      </span>
+                    </div>
+                    <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+                      <p class="font-mono text-[11px] text-white/85 tabular-nums">${escapeHtml(cam.id)}</p>
+                      <button type="button" data-open-cam="${escapeHtml(cam.id)}" class="text-xs font-medium text-white bg-black/55 hover:bg-black/75 border border-white/20 rounded-md px-2.5 py-1.5 cursor-pointer whitespace-nowrap min-h-[34px]">
+                        Perbesar
+                      </button>
+                    </div>
+                  </div>
+                  <div class="p-4 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <h2 class="font-display font-semibold text-base text-white truncate">${escapeHtml(cam.name)}</h2>
+                    </div>
+                    <div class="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span>${escapeHtml(cam.region)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="text-cyan-200/90">${escapeHtml(cam.condition)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="font-mono tabular-nums">${escapeHtml(cam.coords)}</span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }
+
+            // Graceful fallback card for offline cameras (exact aspect-video keeps grid balanced)
+            return `
+              <article class="theme-surface rounded-2xl overflow-hidden flex flex-col">
+                <div class="relative aspect-video media-grid-pattern flex flex-col items-center justify-center p-5 text-center border-b border-white/8">
+                  <svg class="w-8 h-8 text-[var(--text-muted)] mb-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 2l20 20" />
+                    <path d="M16 10l4.5-2.5v9l-3.4-1.9" />
+                    <path d="M10.6 7H14a2 2 0 012 2v1.4M15.4 15.4A2 2 0 0114 17H5a2 2 0 01-2-2V9a2 2 0 011.2-1.8" />
+                  </svg>
+                  <p class="text-sm font-medium text-white">${escapeHtml(cam.reason || "Kamera sedang offline / stream tidak tersedia")}</p>
+                  <p class="text-xs text-[var(--text-muted)] mt-1 max-w-xs leading-relaxed">${escapeHtml(cam.detail || "Perangkat belum mengirimkan sinyal video terbaru.")}</p>
+                  <button
+                    type="button"
+                    data-retry-cam="${escapeHtml(cam.id)}"
+                    ${isRetrying ? "disabled" : ""}
+                    class="chip-btn mt-4 rounded-lg px-3.5 py-2 text-xs font-medium inline-flex items-center gap-2 cursor-pointer min-h-[38px]"
+                  >
+                    ${isRetrying ? '<span class="spinner"></span><span>Menghubungkan...</span>' : "Coba Muat Ulang"}
+                  </button>
+                  <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-rose-200 bg-rose-500/12 border border-rose-400/25 rounded-md px-2 py-1">
+                    Offline
+                  </span>
+                  <span class="absolute top-3 right-3 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                    ${escapeHtml(cam.id)}
+                  </span>
+                </div>
+                <div class="p-4 flex flex-col gap-1.5">
+                  <h2 class="font-display font-semibold text-base text-white truncate">${escapeHtml(cam.name)}</h2>
+                  <div class="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>${escapeHtml(cam.region)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${escapeHtml(cam.condition)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="font-mono tabular-nums">${escapeHtml(cam.coords)}</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("");
+
+          container.innerHTML = `
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+              <div>
+                <p class="text-xs font-medium text-[var(--text-muted)] mb-2">Pemantauan Titik Strategis</p>
+                <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-white">Kamera CCTV Kota</h1>
+                <p class="text-sm text-[var(--text-secondary)] mt-2 max-w-xl">
+                  Pantauan visual persimpangan utama Kota Malang dan Kota Batu. Kamera yang sedang gangguan tetap ditampilkan dengan mode pemulihan.
+                </p>
+              </div>
+              <div class="flex items-center gap-5 text-sm shrink-0">
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono font-semibold text-xl accent-text tabular-nums">${onlineCount}</span>
+                  <span class="text-xs text-[var(--text-secondary)]">online</span>
+                </div>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-mono font-semibold text-xl text-white tabular-nums">${offlineCount}</span>
+                  <span class="text-xs text-[var(--text-secondary)]">offline</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-6" role="group" aria-label="Filter kamera CCTV">
+              ${filterButtons}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${cards}
+            </div>
+          `;
+        }
+
+        function renderLapor() {
+          const container = document.getElementById("view-lapor");
+          if (!container) return;
+
+          const d = state.formDraft;
+          const roadOptions = ROAD_PRESETS.map((p) => `
+            <option value="${escapeHtml(p.name)}" ${d.location === p.name ? "selected" : ""}>${escapeHtml(p.name)} — ${escapeHtml(p.region)}</option>
+          `).join("");
+
+          const tagOptions = TAGS.filter((t) => t !== "Semua").map((t) => `
+            <option value="${escapeHtml(t)}" ${d.tag === t ? "selected" : ""}>${escapeHtml(t)}</option>
+          `).join("");
+
+          const photoPreview = state.uploadedPhotoDataUrl
+            ? `
+              <div class="mt-3 relative rounded-xl overflow-hidden border border-white/10 aspect-[16/9] bg-black/30">
+                <img src="${escapeHtml(state.uploadedPhotoDataUrl)}" alt="Pratinjau foto laporan" class="w-full h-full object-cover" />
+                <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-between gap-2">
+                  <span class="text-xs text-white truncate">${escapeHtml(state.uploadedPhotoName)}</span>
+                  <button type="button" id="remove-photo-btn" class="text-xs font-medium text-rose-200 bg-black/60 border border-rose-400/30 rounded-md px-2.5 py-1 cursor-pointer whitespace-nowrap shrink-0">
+                    Hapus Foto
+                  </button>
+                </div>
+              </div>
+            `
+            : "";
+
+          const aiResultMarkup = state.aiSummaryText
+            ? `
+              <div class="mt-4 rounded-xl p-3.5 bg-black/30 border border-white/10 text-xs text-[var(--text-secondary)] leading-relaxed">
+                <p class="font-medium text-white mb-1">Hasil ekstraksi otomatis</p>
+                <p id="ai-summary-text">${escapeHtml(state.aiSummaryText)}</p>
+              </div>
+            `
+            : "";
+
+          container.innerHTML = `
+            <div class="mb-7">
+              <p class="text-xs font-medium text-[var(--text-muted)] mb-2">Aduan Warga Malang & Batu</p>
+              <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-white">Lapor Kondisi Jalan</h1>
+              <p class="text-sm text-[var(--text-secondary)] mt-2 max-w-2xl">
+                Isi formulir secara manual atau gunakan bantuan teks bebas di samping untuk mengisi field laporan secara otomatis.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- Main Report Form -->
+              <form id="report-form" class="lg:col-span-7 theme-surface rounded-2xl p-5 sm:p-6 flex flex-col gap-4" novalidate>
+                <div>
+                  <label for="f-title" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Judul Laporan</label>
+                  <input id="f-title" name="title" type="text" required value="${escapeHtml(d.title)}" placeholder="Contoh: Genangan cukup dalam depan gerbang kampus" class="field-input" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="f-region" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Wilayah</label>
+                    <select id="f-region" name="region" class="field-input cursor-pointer">
+                      <option value="Kota Malang" ${d.region === "Kota Malang" ? "selected" : ""}>Kota Malang</option>
+                      <option value="Kota Batu" ${d.region === "Kota Batu" ? "selected" : ""}>Kota Batu</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="f-tag" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Tag Kendala</label>
+                    <select id="f-tag" name="tag" class="field-input cursor-pointer">
+                      ${tagOptions}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="block text-xs font-medium text-[var(--text-secondary)] mb-2">Tingkat Keparahan</span>
+                  <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tingkat keparahan">
+                    ${["ringan", "sedang", "berat"].map((lvl) => `
+                      <label class="chip-btn rounded-xl py-2.5 px-3 text-center text-xs sm:text-sm font-medium cursor-pointer select-none min-h-[42px] flex items-center justify-center ${d.severity === lvl ? "accent-border-active" : ""}">
+                        <input type="radio" name="severity" value="${lvl}" ${d.severity === lvl ? "checked" : ""} class="sr-only" />
+                        <span>${lvl.charAt(0).toUpperCase() + lvl.slice(1)}</span>
+                      </label>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="f-location" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Lokasi / Ruas Jalan</label>
+                    <select id="f-location" name="location" class="field-input cursor-pointer">
+                      ${roadOptions}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="f-coords" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Koordinat GPS</label>
+                    <div class="flex gap-2">
+                      <input id="f-coords" name="coords" type="text" value="${escapeHtml(d.coords)}" placeholder="-7.9438, 112.6156" class="field-input font-mono text-xs sm:text-sm tabular-nums" />
+                      <button type="button" id="gps-auto-btn" class="chip-btn rounded-xl px-3 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]">
+                        GPS Otomatis
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="f-desc" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Deskripsi Kondisi</label>
+                  <textarea id="f-desc" name="description" rows="3" placeholder="Jelaskan ketinggian air, panjang antrean, atau jalur alternatif yang bisa dilewati." class="field-input resize-y">${escapeHtml(d.description)}</textarea>
+                </div>
+
+                <div>
+                  <label for="f-photo" class="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Foto Bukti (Opsional)</label>
+                  <label for="f-photo" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-dashed border-white/18 bg-black/20 hover:bg-black/30 px-4 py-3.5 cursor-pointer transition-colors">
+                    <span class="text-xs sm:text-sm text-[var(--text-secondary)]">Pilih foto dari perangkat (JPG, PNG, WebP)</span>
+                    <span class="text-xs font-medium accent-text whitespace-nowrap shrink-0">Unggah File</span>
+                  </label>
+                  <input id="f-photo" type="file" accept="image/*" class="sr-only" />
+                  ${photoPreview}
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                  <p class="text-xs text-[var(--text-muted)]">Laporan baru masuk antrean moderator dan tampil di Feed.</p>
+                  <button type="submit" id="submit-report-btn" class="accent-btn rounded-xl px-6 py-3 text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px]">
+                    Kirim Laporan
+                  </button>
+                </div>
+              </form>
+
+              <!-- AI Chat-to-Report Simulation Widget -->
+              <aside class="lg:col-span-5 theme-surface rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <h2 class="font-display font-semibold text-lg text-white">AI Chat-to-Report</h2>
+                    <span class="font-mono text-[11px] text-[var(--text-muted)]">Simulasi</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                    Tulis kejadian jalanan pakai kalimat santai. Sistem lokal akan mengenali lokasi, jenis kendala, serta tingkat keparahan lalu mengisi formulir di samping.
+                  </p>
+                </div>
+
+                <div>
+                  <label for="ai-prompt-input" class="sr-only">Kalimat laporan bebas</label>
+                  <textarea id="ai-prompt-input" rows="3" placeholder="Contoh: Banjir sedengkul depan Suhat macet parah" class="field-input resize-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-ai-sample="Banjir sedengkul depan Suhat macet parah" class="chip-btn rounded-lg px-2.5 py-1.5 text-[11px] cursor-pointer text-left">
+                    Banjir depan Suhat
+                  </button>
+                  <button type="button" data-ai-sample="Pohon tumbang di jalur Cangar deket tikungan, bahaya buat motor" class="chip-btn rounded-lg px-2.5 py-1.5 text-[11px] cursor-pointer text-left">
+                    Pohon tumbang Cangar
+                  </button>
+                  <button type="button" data-ai-sample="Lampu PJU mati gelap banget sepanjang Sawojajar malam ini" class="chip-btn rounded-lg px-2.5 py-1.5 text-[11px] cursor-pointer text-left">
+                    PJU mati Sawojajar
+                  </button>
+                </div>
+
+                <button type="button" id="ai-parse-btn" class="accent-btn rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 min-h-[44px]">
+                  Proses & Isi Form
+                </button>
+
+                <div aria-live="polite">
+                  ${aiResultMarkup}
+                </div>
+
+                <div class="pt-3 border-t border-white/8">
+                  <p class="text-xs font-medium text-white mb-2">Titik koordinat cepat</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${ROAD_PRESETS.slice(0, 6).map((p) => `
+                      <button type="button" data-preset-road="${escapeHtml(p.name)}" class="text-left rounded-lg border border-white/8 bg-white/[0.025] hover:bg-white/[0.06] px-2.5 py-2 cursor-pointer transition-colors">
+                        <span class="block text-xs text-white truncate">${escapeHtml(p.name.replace(" (Suhat)", ""))}</span>
+                        <span class="block font-mono text-[10px] text-[var(--text-muted)] tabular-nums mt-0.5">${escapeHtml(p.coords)}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              </aside>
+            </div>
+          `;
+        }
+
+        function renderModerator() {
+          const container = document.getElementById("view-moderator");
+          if (!container) return;
+
+          const counts = {
+            pending: state.reports.filter((r) => r.status === "pending").length,
+            terverifikasi: state.reports.filter((r) => r.status === "terverifikasi").length,
+            selesai: state.reports.filter((r) => r.status === "selesai").length,
+            ditolak: state.reports.filter((r) => r.status === "ditolak").length
+          };
+
+          const filters = [
+            { id: "Semua", label: "Semua" },
+            { id: "pending", label: "Pending" },
+            { id: "terverifikasi", label: "Terverifikasi" },
+            { id: "selesai", label: "Selesai" },
+            { id: "ditolak", label: "Ditolak" }
+          ];
+
+          const queue = state.reports.filter((r) =>
+            state.modFilter === "Semua" ? true : r.status === state.modFilter
+          );
+
+          const filterButtons = filters.map((f) => `
+            <button type="button" data-mod-filter="${escapeHtml(f.id)}" aria-pressed="${state.modFilter === f.id}" class="chip-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer min-h-[38px]">
+              ${escapeHtml(f.label)}
+            </button>
+          `).join("");
+
+          const queueMarkup = queue.length
+            ? queue.map((r) => {
+                const st = statusMeta(r.status);
+                const sev = severityMeta(r.severity);
+                const loadingVerify = state.pendingActionKey === `mod-terverifikasi-${r.id}`;
+                const loadingReject = state.pendingActionKey === `mod-ditolak-${r.id}`;
+                const loadingDone = state.pendingActionKey === `mod-selesai-${r.id}`;
+
+                return `
+                  <article class="p-4 sm:p-5 border-b border-white/8 last:border-b-0 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-muted)] mb-1">
+                          <span class="font-mono tabular-nums text-[var(--text-secondary)]">${escapeHtml(r.id)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>${escapeHtml(r.region)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>${escapeHtml(r.tag)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span class="font-medium ${st.cls}">${escapeHtml(st.label)}</span>
+                        </div>
+                        <h3 class="font-display font-semibold text-base text-white leading-snug">${escapeHtml(r.title)}</h3>
+                        <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">${escapeHtml(r.description)}</p>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap shrink-0 ${sev.cls}">
+                        ${escapeHtml(sev.label)}
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div class="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span>@${escapeHtml(r.reporter)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="font-mono tabular-nums">${escapeHtml(r.coords)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="font-mono tabular-nums">${escapeHtml(r.timestamp)}</span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          data-mod-action="terverifikasi"
+                          data-report-id="${escapeHtml(r.id)}"
+                          ${r.status === "terverifikasi" || loadingVerify ? "disabled" : ""}
+                          class="chip-btn rounded-lg px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed min-h-[36px] ${r.status === "pending" ? "border-violet-400/45 text-violet-200 hover:bg-violet-500/15" : ""}"
+                        >
+                          ${loadingVerify ? '<span class="spinner"></span>' : ""}
+                          Verifikasi
+                        </button>
+                        <button
+                          type="button"
+                          data-mod-action="selesai"
+                          data-report-id="${escapeHtml(r.id)}"
+                          ${r.status === "selesai" || loadingDone ? "disabled" : ""}
+                          class="chip-btn rounded-lg px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed min-h-[36px]"
+                        >
+                          ${loadingDone ? '<span class="spinner"></span>' : ""}
+                          Selesai
+                        </button>
+                        <button
+                          type="button"
+                          data-mod-action="ditolak"
+                          data-report-id="${escapeHtml(r.id)}"
+                          ${r.status === "ditolak" || loadingReject ? "disabled" : ""}
+                          class="chip-btn rounded-lg px-3 py-1.5 text-xs font-medium text-rose-300 hover:border-rose-400/45 hover:bg-rose-500/12 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed min-h-[36px]"
+                        >
+                          ${loadingReject ? '<span class="spinner"></span>' : ""}
+                          Tolak
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")
+            : `
+              <div class="p-8 text-center">
+                <p class="font-display font-medium text-white">Tidak ada laporan di status ini</p>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Pilih filter lain untuk memeriksa seluruh antrean laporan.</p>
+              </div>
+            `;
+
+          const logMarkup = state.modLog.map((entry) => `
+            <li class="py-3 border-b border-white/8 last:border-b-0">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-mono font-medium text-white tabular-nums">${escapeHtml(entry.reportId)}</span>
+                <span class="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">${escapeHtml(entry.time)}</span>
+              </div>
+              <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                <span class="accent-text font-medium">${escapeHtml(entry.action)}</span> · ${escapeHtml(entry.note)}
+              </p>
+              <p class="text-[11px] text-[var(--text-muted)] mt-1">Oleh ${escapeHtml(entry.actor)}</p>
+            </li>
+          `).join("");
+
+          container.innerHTML = `
+            <div class="mb-6">
+              <p class="text-xs font-medium text-[var(--text-muted)] mb-2">Panel Kurasi Laporan</p>
+              <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-white">Antrean Moderator</h1>
+              <p class="text-sm text-[var(--text-secondary)] mt-2 max-w-2xl">
+                Tinjau laporan masuk sebelum atau saat tampil di Feed warga. Setiap perubahan status langsung tercatat di riwayat log.
+              </p>
+            </div>
+
+            <!-- Summary Metric Strip -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <div class="theme-surface rounded-2xl p-4">
+                <p class="text-xs text-[var(--text-muted)]">Antrean Pending</p>
+                <p class="font-mono text-2xl font-semibold text-amber-300 mt-1 tabular-nums">${counts.pending}</p>
+              </div>
+              <div class="theme-surface rounded-2xl p-4">
+                <p class="text-xs text-[var(--text-muted)]">Terverifikasi</p>
+                <p class="font-mono text-2xl font-semibold accent-text mt-1 tabular-nums">${counts.terverifikasi}</p>
+              </div>
+              <div class="theme-surface rounded-2xl p-4">
+                <p class="text-xs text-[var(--text-muted)]">Selesai</p>
+                <p class="font-mono text-2xl font-semibold text-emerald-300 mt-1 tabular-nums">${counts.selesai}</p>
+              </div>
+              <div class="theme-surface rounded-2xl p-4">
+                <p class="text-xs text-[var(--text-muted)]">Ditolak</p>
+                <p class="font-mono text-2xl font-semibold text-rose-300 mt-1 tabular-nums">${counts.ditolak}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-5" role="group" aria-label="Filter status moderasi">
+              ${filterButtons}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <section class="lg:col-span-8 theme-surface rounded-2xl overflow-hidden" aria-label="Daftar laporan">
+                <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
+                  <h2 class="font-display font-semibold text-sm text-white">Daftar Aduan (${queue.length})</h2>
+                  <span class="text-xs text-[var(--text-muted)]">Diurutkan terbaru</span>
+                </div>
+                <div>
+                  ${queueMarkup}
+                </div>
+              </section>
+
+              <aside class="lg:col-span-4 theme-surface rounded-2xl p-5" aria-label="Riwayat status log">
+                <div class="pb-3 border-b border-white/10 flex items-center justify-between gap-2">
+                  <h2 class="font-display font-semibold text-sm text-white">Riwayat Status Log</h2>
+                  <span class="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">${state.modLog.length} entri</span>
+                </div>
+                <ul class="mt-1">
+                  ${logMarkup}
+                </ul>
+              </aside>
+            </div>
+          `;
+        }
+
+        function renderActiveTab() {
+          if (state.activeTab === "feed") renderFeed();
+          if (state.activeTab === "cctv") renderCctv();
+          if (state.activeTab === "lapor") renderLapor();
+          if (state.activeTab === "moderator") renderModerator();
+        }
+
+        function switchTab(tabName) {
+          const validTabs = ["feed", "cctv", "lapor", "moderator"];
+          if (!validTabs.includes(tabName)) return;
+
+          state.activeTab = tabName;
+          document.documentElement.setAttribute("data-theme", tabName);
+
+          document.querySelectorAll("[data-panel]").forEach((panel) => {
+            const isActive = panel.getAttribute("data-panel") === tabName;
+            panel.classList.toggle("hidden", !isActive);
+          });
+
+          document.querySelectorAll("[data-nav]").forEach((btn) => {
+            if (btn.classList.contains("nav-link-desktop") || btn.classList.contains("mobile-nav-item")) {
+              btn.setAttribute("aria-current", btn.getAttribute("data-nav") === tabName ? "page" : "false");
+            }
+          });
+
+          renderActiveTab();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          try {
+            history.replaceState(null, "", `#${tabName}`);
+          } catch {
+            // abaikan di lingkungan sandbox tanpa history
+          }
+        }
+
+        // Handler interaksi dan modal CCTV
+        function openCctvModal(camId) {
+          const cam = state.cameras.find((c) => c.id === camId);
+          if (!cam || cam.status !== "online") return;
+
+          const modal = document.getElementById("cctv-modal");
+          const codeEl = document.getElementById("cctv-modal-code");
+          const titleEl = document.getElementById("cctv-modal-title");
+          const bodyEl = document.getElementById("cctv-modal-body");
+          if (!modal || !codeEl || !titleEl || !bodyEl) return;
+
+          codeEl.textContent = `${cam.id} · ${cam.coords}`;
+          titleEl.textContent = cam.name;
+          bodyEl.innerHTML = `
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-black/50 border border-white/10">
+              <img
+                src="${escapeHtml(cam.image)}"
+                alt="Siaran ${escapeHtml(cam.name)}"
+                referrerpolicy="no-referrer"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/35 pointer-events-none"></div>
+              <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 text-xs font-medium text-white bg-black/60 border border-white/15 rounded-md px-2.5 py-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-300" aria-hidden="true"></span>
+                Online
+              </div>
+              <span data-live-clock class="absolute top-3 right-3 font-mono text-xs text-white/95 bg-black/60 border border-white/15 rounded-md px-2.5 py-1 tabular-nums">
+                ${escapeHtml(currentWibClock())}
+              </span>
+            </div>
+            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+              <p>${escapeHtml(cam.note || cam.condition)}</p>
+              <span class="font-medium text-cyan-200 whitespace-nowrap">${escapeHtml(cam.region)}</span>
+            </div>
+          `;
+
+          modal.classList.remove("hidden");
+        }
+
+        function closeCctvModal() {
+          const modal = document.getElementById("cctv-modal");
+          if (modal) modal.classList.add("hidden");
+        }
+
+        function handleVote(reportId, direction) {
+          const report = state.reports.find((r) => r.id === reportId);
+          if (!report || state.pendingActionKey) return;
+
+          state.pendingActionKey = `vote-${direction}-${reportId}`;
+          renderFeed();
+
+          setTimeout(() => {
+            const prev = state.userVotes[reportId] || null;
+            if (prev === direction) {
+              // Batalkan vote
+              if (direction === "still") report.votesStill = Math.max(0, report.votesStill - 1);
+              if (direction === "clear") report.votesClear = Math.max(0, report.votesClear - 1);
+              delete state.userVotes[reportId];
+              showToast(`Konfirmasi pada ${report.id} dibatalkan.`);
+            } else {
+              if (prev === "still") report.votesStill = Math.max(0, report.votesStill - 1);
+              if (prev === "clear") report.votesClear = Math.max(0, report.votesClear - 1);
+              if (direction === "still") report.votesStill += 1;
+              if (direction === "clear") report.votesClear += 1;
+              state.userVotes[reportId] = direction;
+              showToast(
+                direction === "still"
+                  ? `Terima kasih, kondisi ${report.id} ditandai masih terjadi.`
+                  : `Terima kasih, kondisi ${report.id} ditandai sudah aman.`,
+                "success"
+              );
+            }
+
+            state.pendingActionKey = null;
+            renderFeed();
+          }, 180);
+        }
+
+        function handleRetryCamera(camId) {
+          const cam = state.cameras.find((c) => c.id === camId);
+          if (!cam || state.retryingCamId) return;
+
+          state.retryingCamId = camId;
+          renderCctv();
+
+          setTimeout(() => {
+            state.retryingCamId = null;
+            if (cam.recoverable) {
+              cam.status = "online";
+              cam.condition = "Berkabut ringan";
+              cam.note = "Koneksi cadangan berhasil dipulihkan sementara.";
+              showToast(`${cam.id} (${cam.name}) berhasil terhubung kembali.`, "success");
+            } else {
+              showToast(`${cam.id} masih offline. Server stream belum merespons.`, "warning");
+            }
+            renderCctv();
+          }, 850);
+        }
+
+        function syncDraftFromForm() {
+          const title = document.getElementById("f-title");
+          const region = document.getElementById("f-region");
+          const tag = document.getElementById("f-tag");
+          const location = document.getElementById("f-location");
+          const coords = document.getElementById("f-coords");
+          const desc = document.getElementById("f-desc");
+          const sev = document.querySelector('input[name="severity"]:checked');
+
+          if (title) state.formDraft.title = title.value;
+          if (region) state.formDraft.region = region.value;
+          if (tag) state.formDraft.tag = tag.value;
+          if (location) state.formDraft.location = location.value;
+          if (coords) state.formDraft.coords = coords.value;
+          if (desc) state.formDraft.description = desc.value;
+          if (sev) state.formDraft.severity = sev.value;
+        }
+
+        function handleAiParse() {
+          const promptEl = document.getElementById("ai-prompt-input");
+          const btn = document.getElementById("ai-parse-btn");
+          if (!promptEl || !btn) return;
+
+          const text = promptEl.value.trim();
+          if (text.length < 5) {
+            showToast("Tuliskan kalimat laporan minimal 5 karakter.", "warning");
+            promptEl.focus();
+            return;
+          }
+
+          syncDraftFromForm();
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner"></span><span>Menganalisis teks...</span>';
+
+          setTimeout(() => {
+            const parsed = parseNaturalReport(text);
+            state.formDraft = {
+              title: parsed.title,
+              region: parsed.region,
+              tag: parsed.tag,
+              severity: parsed.severity,
+              location: parsed.location,
+              coords: parsed.coords,
+              description: parsed.description
+            };
+
+            state.aiSummaryText = `Terdeteksi kendala ${parsed.tag} tingkat ${parsed.severity} di ${parsed.location} (${parsed.region}). Field ${parsed.detectedFields.join(", ")} sudah terisi otomatis.`;
+            renderLapor();
+
+            // Highlight field yang otomatis terisi
+            ["f-title", "f-region", "f-tag", "f-location", "f-coords", "f-desc"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.classList.add("field-highlight");
+            });
+
+            showToast("Formulir laporan berhasil diisi otomatis.", "success");
+          }, 480);
+        }
+
+        function handleReportSubmit(form) {
+          syncDraftFromForm();
+          const d = state.formDraft;
+
+          if (!d.title.trim()) {
+            showToast("Judul laporan wajib diisi.", "warning");
+            const el = document.getElementById("f-title");
+            if (el) el.focus();
+            return;
+          }
+
+          if (!d.description.trim()) {
+            showToast("Mohon tambahkan deskripsi singkat kondisi lapangan.", "warning");
+            const el = document.getElementById("f-desc");
+            if (el) el.focus();
+            return;
+          }
+
+          const submitBtn = document.getElementById("submit-report-btn");
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span><span>Mengirim laporan...</span>';
+          }
+
+          setTimeout(() => {
+            state.lastCounter += 1;
+            const newId = `PL-${state.lastCounter}`;
+            const newReport = {
+              id: newId,
+              title: d.title.trim(),
+              location: d.location,
+              region: d.region,
+              tag: d.tag,
+              severity: d.severity,
+              status: "pending",
+              coords: d.coords.trim() || "-7.9438, 112.6156",
+              timestamp: "Baru saja",
+              reporter: "warga.lokal",
+              description: d.description.trim(),
+              photo: state.uploadedPhotoDataUrl || "",
+              photoAlt: state.uploadedPhotoDataUrl ? `Foto laporan ${d.title.trim()}` : "",
+              votesStill: 1,
+              votesClear: 0
+            };
+
+            state.reports.unshift(newReport);
+            state.modLog.unshift({
+              id: `LOG-${Date.now().toString().slice(-4)}`,
+              reportId: newId,
+              action: "Masuk Antrean",
+              note: `Laporan baru di ${newReport.location} menunggu tinjauan moderator.`,
+              actor: "sistem",
+              time: currentWibShort()
+            });
+
+            state.userVotes[newId] = "still";
+            state.formDraft = {
+              title: "",
+              region: "Kota Malang",
+              tag: "Banjir",
+              severity: "sedang",
+              location: "Jl. Soekarno-Hatta (Suhat)",
+              coords: "-7.9438, 112.6156",
+              description: ""
+            };
+            state.uploadedPhotoDataUrl = "";
+            state.uploadedPhotoName = "";
+            state.aiSummaryText = "";
+
+            showToast(`Laporan ${newId} berhasil dikirim dan masuk antrean moderator.`, "success");
+            switchTab("feed");
+          }, 520);
+        }
+
+        function handleModAction(reportId, nextStatus) {
+          const report = state.reports.find((r) => r.id === reportId);
+          if (!report || state.pendingActionKey) return;
+
+          state.pendingActionKey = `mod-${nextStatus}-${reportId}`;
+          renderModerator();
+
+          setTimeout(() => {
+            report.status = nextStatus;
+            const actionMap = {
+              terverifikasi: { label: "Terverifikasi", note: `Laporan di ${report.location} dikonfirmasi valid.`, tone: "success" },
+              selesai: { label: "Selesai", note: `Kondisi di ${report.location} ditandai sudah tertangani.`, tone: "success" },
+              ditolak: { label: "Ditolak", note: "Laporan diturunkan dari Feed karena belum memenuhi verifikasi.", tone: "danger" }
+            };
+            const meta = actionMap[nextStatus];
+
+            state.modLog.unshift({
+              id: `LOG-${Date.now().toString().slice(-4)}`,
+              reportId: report.id,
+              action: meta.label,
+              note: meta.note,
+              actor: "mod.anda",
+              time: currentWibShort()
+            });
+
+            state.pendingActionKey = null;
+            renderModerator();
+            showToast(`${report.id} diperbarui ke status ${meta.label}.`, meta.tone);
+          }, 320);
+        }
+
+        // Delegasi event global dan inisialisasi aplikasi
+        document.addEventListener("click", (e) => {
+          const navTarget = e.target.closest("[data-nav]");
+          if (navTarget) {
+            e.preventDefault();
+            switchTab(navTarget.getAttribute("data-nav"));
+            return;
+          }
+
+          const regionBtn = e.target.closest("[data-region-filter]");
+          if (regionBtn) {
+            state.regionFilter = regionBtn.getAttribute("data-region-filter");
+            renderFeed();
+            return;
+          }
+
+          const tagBtn = e.target.closest("[data-tag-filter]");
+          if (tagBtn) {
+            state.tagFilter = tagBtn.getAttribute("data-tag-filter");
+            renderFeed();
+            return;
+          }
+
+          if (e.target.closest("#reset-feed-filters")) {
+            state.regionFilter = "Semua";
+            state.tagFilter = "Semua";
+            state.searchQuery = "";
+            renderFeed();
+            return;
+          }
+
+          const copyBtn = e.target.closest("[data-copy-coords]");
+          if (copyBtn) {
+            const coords = copyBtn.getAttribute("data-copy-coords");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(coords)
+                .then(() => showToast(`Koordinat ${coords} disalin.`, "success"))
+                .catch(() => showToast(`Koordinat: ${coords}`));
+            } else {
+              showToast(`Koordinat: ${coords}`);
+            }
+            return;
+          }
+
+          const voteBtn = e.target.closest("[data-vote]");
+          if (voteBtn) {
+            handleVote(voteBtn.getAttribute("data-report-id"), voteBtn.getAttribute("data-vote"));
+            return;
+          }
+
+          const cctvFilterBtn = e.target.closest("[data-cctv-filter]");
+          if (cctvFilterBtn) {
+            state.cctvFilter = cctvFilterBtn.getAttribute("data-cctv-filter");
+            renderCctv();
+            return;
+          }
+
+          const openCamBtn = e.target.closest("[data-open-cam]");
+          if (openCamBtn) {
+            openCctvModal(openCamBtn.getAttribute("data-open-cam"));
+            return;
+          }
+
+          const retryCamBtn = e.target.closest("[data-retry-cam]");
+          if (retryCamBtn) {
+            handleRetryCamera(retryCamBtn.getAttribute("data-retry-cam"));
+            return;
+          }
+
+          if (e.target.closest("#cctv-modal-close") || e.target.id === "cctv-modal") {
+            closeCctvModal();
+            return;
+          }
+
+          const sampleBtn = e.target.closest("[data-ai-sample]");
+          if (sampleBtn) {
+            const input = document.getElementById("ai-prompt-input");
+            if (input) {
+              input.value = sampleBtn.getAttribute("data-ai-sample");
+              input.focus();
+            }
+            return;
+          }
+
+          if (e.target.closest("#ai-parse-btn")) {
+            handleAiParse();
+            return;
+          }
+
+          const presetBtn = e.target.closest("[data-preset-road]");
+          if (presetBtn) {
+            syncDraftFromForm();
+            const road = ROAD_PRESETS.find((r) => r.name === presetBtn.getAttribute("data-preset-road"));
+            if (road) {
+              state.formDraft.location = road.name;
+              state.formDraft.region = road.region;
+              state.formDraft.coords = road.coords;
+              renderLapor();
+              showToast(`Lokasi disetel ke ${road.name}.`);
+            }
+            return;
+          }
+
+          if (e.target.closest("#gps-auto-btn")) {
+            syncDraftFromForm();
+            const btn = document.getElementById("gps-auto-btn");
+            if (!btn) return;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>';
+
+            const applyFallback = () => {
+              const preset = ROAD_PRESETS.find((p) => p.name === state.formDraft.location) || ROAD_PRESETS[0];
+              state.formDraft.coords = preset.coords;
+              const coordsInput = document.getElementById("f-coords");
+              if (coordsInput) {
+                coordsInput.value = preset.coords;
+                coordsInput.classList.add("field-highlight");
+              }
+              btn.disabled = false;
+              btn.textContent = "GPS Otomatis";
+              showToast(`Lokasi perangkat tidak diizinkan. Koordinat memakai titik ${preset.name}.`);
+            };
+
+            if ("geolocation" in navigator) {
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  const formatted = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+                  state.formDraft.coords = formatted;
+                  const coordsInput = document.getElementById("f-coords");
+                  if (coordsInput) {
+                    coordsInput.value = formatted;
+                    coordsInput.classList.add("field-highlight");
+                  }
+                  btn.disabled = false;
+                  btn.textContent = "GPS Otomatis";
+                  showToast("Koordinat GPS perangkat berhasil diambil.", "success");
+                },
+                applyFallback,
+                { timeout: 3500 }
+              );
+            } else {
+              setTimeout(applyFallback, 300);
+            }
+            return;
+          }
+
+          if (e.target.closest("#remove-photo-btn")) {
+            syncDraftFromForm();
+            state.uploadedPhotoDataUrl = "";
+            state.uploadedPhotoName = "";
+            renderLapor();
+            showToast("Foto bukti dihapus.");
+            return;
+          }
+
+          const modFilterBtn = e.target.closest("[data-mod-filter]");
+          if (modFilterBtn) {
+            state.modFilter = modFilterBtn.getAttribute("data-mod-filter");
+            renderModerator();
+            return;
+          }
+
+          const modActionBtn = e.target.closest("[data-mod-action]");
+          if (modActionBtn) {
+            handleModAction(
+              modActionBtn.getAttribute("data-report-id"),
+              modActionBtn.getAttribute("data-mod-action")
+            );
+            return;
+          }
+        });
+
+        document.addEventListener("input", (e) => {
+          if (e.target.id === "feed-search") {
+            const val = e.target.value;
+            const pos = e.target.selectionStart;
+            state.searchQuery = val;
+            renderFeed();
+            const restored = document.getElementById("feed-search");
+            if (restored) {
+              restored.focus();
+              if (typeof pos === "number") restored.setSelectionRange(pos, pos);
+            }
+          }
+        });
+
+        document.addEventListener("change", (e) => {
+          if (e.target.id === "f-location") {
+            syncDraftFromForm();
+            const preset = ROAD_PRESETS.find((r) => r.name === e.target.value);
+            if (preset) {
+              state.formDraft.region = preset.region;
+              state.formDraft.coords = preset.coords;
+              renderLapor();
+            }
+            return;
+          }
+
+          if (e.target.name === "severity") {
+            syncDraftFromForm();
+            renderLapor();
+            return;
+          }
+
+          if (e.target.id === "f-photo") {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith("image/")) {
+              showToast("Format file harus berupa gambar.", "warning");
+              return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+              showToast("Ukuran gambar maksimal 5 MB.", "warning");
+              return;
+            }
+            syncDraftFromForm();
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.uploadedPhotoDataUrl = String(reader.result || "");
+              state.uploadedPhotoName = file.name;
+              renderLapor();
+              showToast("Foto bukti siap dikirim bersama laporan.", "success");
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        document.addEventListener("submit", (e) => {
+          if (e.target.id === "report-form") {
+            e.preventDefault();
+            handleReportSubmit(e.target);
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeCctvModal();
+        });
+
+        // Graceful fallback jika gambar gagal dimuat (offline/path rusak)
+        document.addEventListener(
+          "error",
+          (e) => {
+            const target = e.target;
+            if (target && target.tagName === "IMG" && target.dataset.fallbackLabel) {
+              const parent = target.parentElement;
+              if (!parent) return;
+              parent.innerHTML = fallbackMediaMarkup(
+                target.dataset.fallbackLabel,
+                target.dataset.fallbackCoords || ""
+              );
+            }
+          },
+          true
+        );
+
+        // Pembaruan jam WIB pada kartu CCTV online
+        setInterval(() => {
+          const clockNodes = document.querySelectorAll("[data-live-clock]");
+          if (!clockNodes.length) return;
+          const nowText = currentWibClock();
+          clockNodes.forEach((node) => {
+            node.textContent = nowText;
+          });
+        }, 1000);
+
+        // Boot awal mengikuti hash URL bila ada
+        const initialHash = (window.location.hash || "").replace("#", "").toLowerCase();
+        const startTab = ["feed", "cctv", "lapor", "moderator"].includes(initialHash)
+          ? initialHash
+          : "feed";
+        switchTab(startTab);
+      })();
+    </script>
+  </body>
+</html>

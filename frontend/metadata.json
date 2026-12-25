@@ -1,0 +1,6 @@
+{
+  "name": "PantauJalur",
+  "description": "Platform pantauan kondisi jalan, CCTV, dan aduan warga untuk wilayah Kota Malang dan Kota Batu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
