@@ -128,6 +128,11 @@ class ReportController extends Controller
 
     public function vote(Request $request, Report $report): JsonResponse
     {
+        return $this->confirm($request, $report);
+    }
+
+    public function confirm(Request $request, Report $report): JsonResponse
+    {
         $userId = $request->user('api')->id;
 
         $votesCount = DB::transaction(function () use ($report, $userId): ?int {

@@ -12,6 +12,7 @@ Route::get('reports/{report}', [ReportController::class, 'show']);
 Route::middleware('auth:api')->group(function (): void {
     Route::post('reports', [ReportController::class, 'store']);
     Route::delete('reports/{report}', [ReportController::class, 'destroy']);
+    Route::post('reports/{report}/confirm', [ReportController::class, 'confirm']);
     Route::post('reports/{report}/vote', [ReportController::class, 'vote']);
 });
 
