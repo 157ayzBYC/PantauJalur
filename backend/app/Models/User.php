@@ -100,6 +100,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(ReportStatusLog::class, 'changed_by');
     }
 
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;

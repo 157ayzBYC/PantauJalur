@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ModerationController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\TagController;
 use Illuminate\Support\Facades\Route;
@@ -30,8 +31,16 @@ Route::prefix('auth')->group(function (): void {
 Route::middleware(['auth:api', 'role:moderator,admin'])
     ->prefix('moderation')
     ->group(function (): void {
+        Route::get('reports', [ModerationController::class, 'reports']);
+        Route::patch('reports/{id}/status', [ModerationController::class, 'updateReportStatus']);
         Route::get('ping', fn () => response()->json([
             'success' => true,
             'message' => 'Akses moderasi aktif.',
         ]));
+    });
+
+Route::middleware(['auth:api', 'role:admin'])
+    ->prefix('moderation')
+    ->group(function (): void {
+        Route::get('audit-logs', [ModerationController::class, 'auditLogs']);
     });
