@@ -9,11 +9,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public const ROLE_GUEST = 'guest';
+
+    public const ROLE_WARGA = 'warga';
+
+    public const ROLE_MODERATOR = 'moderator';
+
+    public const ROLE_ADMIN = 'admin';
 
     /**
      * The attributes that are mass assignable.
@@ -45,9 +54,20 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
+            'region_id' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function getJWTIdentifier(): mixed
+    {
+        return $this->getKey();
+    }
+
+    public function getJWTCustomClaims(): array
+    {
+        return [];
     }
 
     public function region(): BelongsTo
@@ -65,8 +85,37 @@ class User extends Authenticatable
         return $this->hasMany(ReportConfirmation::class);
     }
 
+    public function confirmations(): HasMany
+    {
+        return $this->hasMany(ReportConfirmation::class);
+    }
+
     public function statusChanges(): HasMany
     {
         return $this->hasMany(ReportStatusLog::class, 'changed_by');
+    }
+
+    public function statusLogs(): HasMany
+    {
+        return $this->hasMany(ReportStatusLog::class, 'changed_by');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isModerator(): bool
+    {
+        return $this->role === self::ROLE_MODERATOR;
+    }
+
+    public function canModerateRegion(int $regionId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->isModerator() && $this->region_id === $regionId;
     }
 }
