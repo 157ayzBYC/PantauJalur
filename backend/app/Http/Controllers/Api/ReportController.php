@@ -9,7 +9,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class ReportController extends Controller
 {
@@ -71,24 +74,47 @@ class ReportController extends Controller
     {
         $validated = $request->validated();
         $tagIds = $validated['tag_ids'] ?? [];
+        $photoPath = null;
 
-        $report = DB::transaction(function () use ($validated, $tagIds, $request): Report {
-            $report = Report::query()->create([
-                'user_id' => $request->user('api')->id,
-                'region_id' => $validated['region_id'],
-                'title' => $validated['title'],
-                'description' => $validated['description'],
-                'address_text' => $validated['address_text'] ?? '',
-                'latitude' => $validated['latitude'],
-                'longitude' => $validated['longitude'],
-                'severity' => $validated['severity'],
-                'status' => 'pending',
-            ]);
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('reports', 'public');
 
-            $report->tags()->sync($tagIds);
+            if (! is_string($photoPath)) {
+                throw new \RuntimeException('Foto laporan gagal disimpan.');
+            }
+        }
 
-            return $report;
-        });
+        try {
+            $report = DB::transaction(function () use ($validated, $tagIds, $request, $photoPath): Report {
+                $report = Report::query()->create([
+                    'user_id' => $request->user('api')->id,
+                    'region_id' => $validated['region_id'],
+                    'title' => $validated['title'],
+                    'description' => $validated['description'],
+                    'address_text' => $validated['address_text'] ?? '',
+                    'latitude' => $validated['latitude'],
+                    'longitude' => $validated['longitude'],
+                    'photo_path' => $photoPath,
+                    'severity' => $validated['severity'],
+                    'status' => 'pending',
+                ]);
+
+                $report->tags()->sync($tagIds);
+
+                return $report;
+            });
+        } catch (Throwable $exception) {
+            try {
+                $this->deleteReportPhoto($photoPath);
+            } catch (Throwable $cleanupException) {
+                Log::error('Foto laporan gagal dibersihkan setelah pembuatan laporan gagal.', [
+                    'photo_path' => $photoPath,
+                    'exception' => $cleanupException,
+                ]);
+            }
+
+            throw $exception;
+        }
 
         $report->load([
             'user:id,name',
@@ -117,7 +143,9 @@ class ReportController extends Controller
             ], Response::HTTP_FORBIDDEN);
         }
 
+        $photoPath = $report->photo_path;
         $report->delete();
+        $this->deleteReportPhoto($photoPath);
 
         return response()->json([
             'success' => true,
@@ -169,5 +197,27 @@ class ReportController extends Controller
                 'votes_count' => $votesCount,
             ],
         ]);
+    }
+
+    private function deleteReportPhoto(?string $photoPath): void
+    {
+        if ($photoPath === null) {
+            return;
+        }
+
+        $photoPath = str_replace('\\', '/', $photoPath);
+
+        if (
+            ! str_starts_with($photoPath, 'reports/')
+            || str_contains(substr($photoPath, strlen('reports/')), '/')
+        ) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+
+        if ($disk->exists($photoPath) && ! $disk->delete($photoPath)) {
+            throw new \RuntimeException('Foto laporan gagal dihapus dari storage.');
+        }
     }
 }

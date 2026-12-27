@@ -6,9 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Storage;
 
 class Report extends Model
 {
+    protected $appends = ['photo_url'];
+
     protected $fillable = [
         'user_id',
         'region_id',
@@ -34,6 +38,18 @@ class Report extends Model
             'resolved_vote_count' => 'integer',
             'expires_at' => 'datetime',
         ];
+    }
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('public');
+
+        return $disk->url($this->photo_path);
     }
 
     public function user(): BelongsTo
