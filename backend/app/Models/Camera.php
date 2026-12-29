@@ -16,6 +16,8 @@ class Camera extends Model
         'latitude',
         'longitude',
         'stream_url',
+        'stream_type',
+        'status',
         'source_type',
         'is_active',
     ];

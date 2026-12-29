@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Kota Batu'],
         );
 
+        $this->call(CameraSeeder::class);
+
         foreach ([
             ['name' => 'Banjir', 'slug' => 'banjir'],
             ['name' => 'Macet', 'slug' => 'macet'],
