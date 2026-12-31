@@ -22,8 +22,21 @@
   const cfg = window.APP_CONFIG;
   const api = window.PantauApi;
 
+  function getInitialBasemap() {
+    try {
+      const savedBasemap = localStorage.getItem(cfg.STORAGE_KEYS.BASEMAP);
+      return Object.prototype.hasOwnProperty.call(cfg.BASEMAPS, savedBasemap)
+        ? savedBasemap
+        : cfg.DEFAULT_BASEMAP;
+    } catch (error) {
+      console.warn('Pilihan layer peta tidak dapat dibaca dari penyimpanan lokal.', error);
+      return cfg.DEFAULT_BASEMAP;
+    }
+  }
+
   const state = {
     user: api.getStoredUser(),
+    basemapId: getInitialBasemap(),
     regionId: '',
     search: '',
     status: '',
@@ -60,6 +73,8 @@
   };
 
   let map;
+  let basemapLayer = null;
+  let basemapControlElement = null;
   let reportsLayerGroup;
   let camerasLayerGroup;
   let draftMarker = null;
@@ -225,16 +240,60 @@
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer(cfg.TILE_URL, {
-      attribution: cfg.TILE_ATTRIBUTION,
-      maxZoom: 19,
-      subdomains: 'abc',
-    }).addTo(map);
+    const basemapControl = L.control({ position: 'topright' });
+    basemapControl.onAdd = () => {
+      basemapControlElement = $('basemap-switcher-template').content.firstElementChild.cloneNode(true);
+      L.DomEvent.disableClickPropagation(basemapControlElement);
+      L.DomEvent.disableScrollPropagation(basemapControlElement);
+      basemapControlElement.querySelectorAll('[data-basemap]').forEach((button) => {
+        button.addEventListener('click', () => setBasemap(button.dataset.basemap));
+      });
+      return basemapControlElement;
+    };
+    basemapControl.addTo(map);
+    setBasemap(state.basemapId, false);
 
     reportsLayerGroup = L.layerGroup().addTo(map);
     camerasLayerGroup = L.layerGroup().addTo(map);
 
     map.on('click', onMapClick);
+  }
+
+  function setBasemap(basemapId, persist = true) {
+    const basemap = cfg.BASEMAPS[basemapId];
+    if (!basemap) {
+      console.error(`Layer peta tidak dikenal: ${basemapId}`);
+      return;
+    }
+
+    const nextLayer = L.tileLayer(basemap.url, {
+      attribution: basemap.attribution,
+      maxZoom: 22,
+      maxNativeZoom: basemap.maxNativeZoom,
+      subdomains: basemap.subdomains || 'abc',
+    }).addTo(map);
+
+    if (basemapLayer) {
+      map.removeLayer(basemapLayer);
+    }
+    basemapLayer = nextLayer;
+    state.basemapId = basemapId;
+    $('map').classList.toggle('dark-basemap', basemap.darkMode);
+
+    if (persist) {
+      try {
+        localStorage.setItem(cfg.STORAGE_KEYS.BASEMAP, basemapId);
+      } catch (error) {
+        console.warn('Pilihan layer peta tidak dapat disimpan.', error);
+      }
+    }
+
+    if (basemapControlElement) {
+      basemapControlElement.querySelectorAll('[data-basemap]').forEach((button) => {
+        const selected = button.dataset.basemap === basemapId;
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    }
   }
 
   function createReportIcon(report) {
@@ -455,13 +514,16 @@
     $('map').classList.add('pick-mode');
     if (state.locationPickTarget === 'camera') {
       $('modal-moderation').classList.add('hidden');
+      $('modal-moderation').classList.remove('is-flex');
       $('modal-moderation').setAttribute('aria-hidden', 'true');
-      $('pick-location-instruction').textContent = 'Klik lokasi CCTV di peta, tekan Batal untuk kembali';
+      $('pick-location-instruction').textContent = 'Klik lokasi CCTV di peta, tekan Batal atau ESC untuk kembali';
     } else {
       $('modal-report').classList.add('hidden');
+      $('modal-report').classList.remove('is-flex');
       $('pick-location-instruction').textContent = 'Klik titik pada peta untuk menentukan lokasi laporan';
     }
     $('pick-location-banner').classList.remove('hidden');
+    $('pick-location-banner').classList.add('is-flex');
   }
 
   function stopPickLocation(reopenModal = true) {
@@ -470,12 +532,14 @@
     state.locationPickTarget = null;
     $('map').classList.remove('pick-mode');
     $('pick-location-banner').classList.add('hidden');
+    $('pick-location-banner').classList.remove('is-flex');
     $('pick-location-instruction').textContent = 'Klik titik pada peta untuk menentukan lokasi laporan';
     if (reopenModal) {
       if (target === 'camera') {
         openModerationPanel('cameras');
       } else {
         $('modal-report').classList.remove('hidden');
+        $('modal-report').classList.add('is-flex');
       }
     }
   }
@@ -587,7 +651,7 @@
       const section = $(`moderation-panel-${panel}`);
       const selected = panel === tab;
       section.classList.toggle('hidden', !selected);
-      section.classList.toggle('flex', selected);
+      section.classList.toggle('is-flex', selected);
     });
 
     if (tab === 'reports') loadModerationReports();
@@ -603,6 +667,7 @@
 
     state.moderationPreviousFocus = document.activeElement;
     $('modal-moderation').classList.remove('hidden');
+    $('modal-moderation').classList.add('is-flex');
     $('modal-moderation').setAttribute('aria-hidden', 'false');
     setModerationTab(tab);
     $('modal-moderation').querySelector('[data-close-modal="modal-moderation"]').focus();
@@ -611,7 +676,7 @@
   function setPagination(wrapId, pageId, prevId, nextId, page, lastPage) {
     const wrap = $(wrapId);
     wrap.classList.toggle('hidden', lastPage <= 1);
-    wrap.classList.toggle('flex', lastPage > 1);
+    wrap.classList.toggle('is-flex', lastPage > 1);
     $(pageId).textContent = `Halaman ${page} / ${lastPage}`;
     $(prevId).disabled = page <= 1;
     $(nextId).disabled = page >= lastPage;
@@ -695,6 +760,40 @@
         </div>
       `;
       handleApiError(err, 'Gagal mengambil antrean laporan.');
+    }
+  }
+
+  async function exportModerationReportsCsv() {
+    if (!canModerate()) {
+      showToast('Fitur ekspor CSV hanya tersedia untuk moderator dan admin.', 'warning');
+      return;
+    }
+
+    const button = $('btn-export-reports-csv');
+    const originalHtml = button ? button.innerHTML : '';
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Mengekspor...';
+    }
+
+    try {
+      const { blob, filename } = await api.exportReportsCsv();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename || 'laporan-pantaujalur.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`File ${link.download} berhasil diunduh.`, 'success');
+    } catch (err) {
+      handleApiError(err, 'Gagal mengekspor laporan ke CSV.');
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.innerHTML = originalHtml;
+      }
     }
   }
 
@@ -1535,18 +1634,18 @@
     if (state.user) {
       $('auth-guest-area').classList.add('hidden');
       $('auth-user-area').classList.remove('hidden');
-      $('auth-user-area').classList.add('flex');
+      $('auth-user-area').classList.add('is-flex');
       $('auth-user-name').textContent = state.user.name || state.user.email || 'Pengguna';
       $('auth-user-role').textContent = state.user.role || 'warga';
     } else {
       $('auth-guest-area').classList.remove('hidden');
       $('auth-user-area').classList.add('hidden');
-      $('auth-user-area').classList.remove('flex');
+      $('auth-user-area').classList.remove('is-flex');
     }
 
     const hasModerationAccess = ['moderator', 'admin'].includes(state.user?.role);
     $('btn-open-moderation').classList.toggle('hidden', !hasModerationAccess);
-    $('btn-open-moderation').classList.toggle('flex', hasModerationAccess);
+    $('btn-open-moderation').classList.toggle('is-flex', hasModerationAccess);
     $('moderation-tab-audit').classList.toggle('hidden', state.user?.role !== 'admin');
     $('moderation-tab-cameras').classList.toggle('hidden', state.user?.role !== 'admin');
 
@@ -1576,6 +1675,7 @@
   function openAuthModal(tab = 'login') {
     switchAuthTab(tab);
     $('modal-auth').classList.remove('hidden');
+    $('modal-auth').classList.add('is-flex');
   }
 
   function switchAuthTab(tab) {
@@ -1628,10 +1728,12 @@
       updateDraftMarker(c.lat, c.lng);
     }
     $('modal-report').classList.remove('hidden');
+    $('modal-report').classList.add('is-flex');
   }
 
   function closeModal(modalId) {
     $(modalId).classList.add('hidden');
+    $(modalId).classList.remove('is-flex');
     if (modalId === 'modal-moderation') {
       $('modal-moderation').setAttribute('aria-hidden', 'true');
       const previousFocus = state.moderationPreviousFocus;
@@ -1672,9 +1774,9 @@
     $('tab-reports').addEventListener('click', () => {
       state.activeTab = 'reports';
       $('panel-reports').classList.remove('hidden');
-      $('panel-reports').classList.add('flex');
+      $('panel-reports').classList.add('is-flex');
       $('panel-cameras').classList.add('hidden');
-      $('panel-cameras').classList.remove('flex');
+      $('panel-cameras').classList.remove('is-flex');
       $('tab-reports').className = 'sidebar-tab py-1.5 rounded-xl text-xs font-semibold transition bg-white/10 text-white';
       $('tab-cameras').className = 'sidebar-tab py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white';
     });
@@ -1682,9 +1784,9 @@
     $('tab-cameras').addEventListener('click', () => {
       state.activeTab = 'cameras';
       $('panel-cameras').classList.remove('hidden');
-      $('panel-cameras').classList.add('flex');
+      $('panel-cameras').classList.add('is-flex');
       $('panel-reports').classList.add('hidden');
-      $('panel-reports').classList.remove('flex');
+      $('panel-reports').classList.remove('is-flex');
       $('tab-cameras').className = 'sidebar-tab py-1.5 rounded-xl text-xs font-semibold transition bg-white/10 text-white';
       $('tab-reports').className = 'sidebar-tab py-1.5 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white';
     });
@@ -1791,6 +1893,7 @@
     $('modal-moderation').addEventListener('click', (event) => {
       if (event.target === $('modal-moderation')) closeModal('modal-moderation');
     });
+    $('btn-export-reports-csv').addEventListener('click', exportModerationReportsCsv);
     $('btn-refresh-moderation-reports').addEventListener('click', loadModerationReports);
     $('moderation-reports-list').addEventListener('click', (event) => {
       const button = event.target.closest('[data-save-moderation-report]');

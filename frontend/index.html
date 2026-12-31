@@ -43,7 +43,28 @@
 <body class="bg-ink text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
   <!-- Full-screen Leaflet Map -->
-  <div id="map" aria-label="Peta pemantauan lalu lintas Kota Malang dan Kota Batu"></div>
+  <div id="map" class="dark-basemap" aria-label="Peta pemantauan lalu lintas Kota Malang dan Kota Batu"></div>
+  <template id="basemap-switcher-template">
+    <div class="basemap-switcher glass-panel" role="group" aria-label="Pilih layer peta">
+      <p class="basemap-switcher__title">Layer peta</p>
+      <button type="button" class="basemap-option" data-basemap="dark" aria-pressed="false">
+        <span class="basemap-option__indicator" aria-hidden="true"></span>
+        <span>Gelap</span>
+      </button>
+      <button type="button" class="basemap-option" data-basemap="standard" aria-pressed="false">
+        <span class="basemap-option__indicator" aria-hidden="true"></span>
+        <span>Standar</span>
+      </button>
+      <button type="button" class="basemap-option" data-basemap="satellite" aria-pressed="false">
+        <span class="basemap-option__indicator" aria-hidden="true"></span>
+        <span>Satelit</span>
+      </button>
+      <button type="button" class="basemap-option" data-basemap="topographic" aria-pressed="false">
+        <span class="basemap-option__indicator" aria-hidden="true"></span>
+        <span>Topografi</span>
+      </button>
+    </div>
+  </template>
 
   <!-- Floating Topbar -->
   <header class="fixed top-3 left-3 right-3 z-[500] pointer-events-none flex flex-wrap items-center justify-between gap-2.5">
@@ -152,7 +173,7 @@
           type="button"
           aria-haspopup="dialog"
           aria-controls="modal-moderation"
-          class="hidden px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-sky-100 text-xs font-semibold items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-sky-100 text-xs font-semibold items-center gap-1.5 transition focus-visible:outline-2 focus-visible:outline-sky-300"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z" />
@@ -255,7 +276,7 @@
       </div>
 
       <!-- Pagination -->
-      <div id="reports-pagination" class="hidden px-3 py-2 border-t border-white/10 bg-black/20 flex items-center justify-between text-[11px] text-slate-400">
+      <div id="reports-pagination" class="hidden px-3 py-2 border-t border-white/10 bg-black/20 items-center justify-between text-[11px] text-slate-400">
         <button id="btn-prev-page" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none text-slate-200 font-semibold transition">
           &larr; Sebelumnya
         </button>
@@ -314,7 +335,7 @@
   <!-- Pick Location Floating Banner -->
   <div
     id="pick-location-banner"
-    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[600] glass-panel-strong rounded-2xl px-4 py-2.5 border border-sky-400/40 flex items-center gap-3 shadow-2xl"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[600] glass-panel-strong rounded-2xl px-4 py-2.5 border border-sky-400/40 items-center gap-3 shadow-2xl"
   >
     <span class="h-2.5 w-2.5 rounded-full bg-sky-400 animate-ping"></span>
     <span id="pick-location-instruction" class="text-xs font-semibold text-white" aria-live="polite">Klik titik pada peta untuk menentukan lokasi laporan</span>
@@ -324,7 +345,7 @@
   </div>
 
   <!-- Modal: Auth (Login / Register) -->
-  <div id="modal-auth" class="hidden fixed inset-0 z-[700] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-auth" class="hidden fixed inset-0 z-[700] bg-black/65 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-panel-strong rounded-2xl w-full max-w-md overflow-hidden">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
@@ -405,7 +426,7 @@
   </div>
 
   <!-- Modal: Create Report -->
-  <div id="modal-report" class="hidden fixed inset-0 z-[700] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-report" class="hidden fixed inset-0 z-[700] bg-black/65 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-panel-strong rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
@@ -519,7 +540,7 @@
   <!-- Modal: Moderation & Admin -->
   <div
     id="modal-moderation"
-    class="hidden fixed inset-0 z-[710] bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4"
+    class="hidden fixed inset-0 z-[710] bg-black/70 backdrop-blur-md items-center justify-center p-2 sm:p-4"
     role="dialog"
     aria-modal="true"
     aria-labelledby="moderation-title"
@@ -535,7 +556,7 @@
           data-close-modal="modal-moderation"
           type="button"
           aria-label="Tutup panel moderasi"
-          class="h-9 w-9 shrink-0 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+          class="h-9 w-9 shrink-0 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition focus-visible:outline-2 focus-visible:outline-sky-300"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
@@ -568,19 +589,29 @@
       </nav>
 
       <section id="moderation-panel-reports" class="flex-1 min-h-0 flex flex-col" aria-labelledby="moderation-tab-reports">
-        <div class="px-4 sm:px-6 py-3 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="px-4 sm:px-6 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-semibold text-white">Antrean laporan</h3>
             <p class="text-[11px] text-slate-400 mt-0.5">Pilih status baru dan tambahkan catatan bila diperlukan.</p>
           </div>
-          <button id="btn-refresh-moderation-reports" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
-            Muat ulang
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-export-reports-csv" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-100 inline-flex items-center gap-1.5 disabled:opacity-50 disabled:pointer-events-none transition focus-visible:outline-2 focus-visible:outline-emerald-300">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Ekspor CSV</span>
+            </button>
+            <button id="btn-refresh-moderation-reports" type="button" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 transition focus-visible:outline-2 focus-visible:outline-sky-300">
+              Muat ulang
+            </button>
+          </div>
         </div>
         <div id="moderation-reports-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 sm:p-5 space-y-3" aria-live="polite">
           <div class="text-center py-10 text-xs text-slate-400">Antrean laporan akan dimuat saat panel dibuka.</div>
         </div>
-        <div id="moderation-reports-pagination" class="hidden px-4 sm:px-6 py-3 border-t border-white/10 bg-black/20 flex items-center justify-between text-[11px] text-slate-400">
+        <div id="moderation-reports-pagination" class="hidden px-4 sm:px-6 py-3 border-t border-white/10 bg-black/20 items-center justify-between text-[11px] text-slate-400">
           <button id="btn-moderation-reports-prev" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold transition">Sebelumnya</button>
           <span id="moderation-reports-page" class="font-mono-tech">Halaman 1 / 1</span>
           <button id="btn-moderation-reports-next" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold transition">Berikutnya</button>
@@ -593,14 +624,14 @@
             <h3 class="text-sm font-semibold text-white">Audit log</h3>
             <p class="text-[11px] text-slate-400 mt-0.5">Riwayat perubahan status laporan.</p>
           </div>
-          <button id="btn-refresh-audit-logs" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+          <button id="btn-refresh-audit-logs" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 transition focus-visible:outline-2 focus-visible:outline-sky-300">
             Muat ulang
           </button>
         </div>
         <div id="audit-logs-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 sm:p-5" aria-live="polite">
           <div class="text-center py-10 text-xs text-slate-400">Riwayat akan dimuat saat tab dibuka.</div>
         </div>
-        <div id="audit-logs-pagination" class="hidden px-4 sm:px-6 py-3 border-t border-white/10 bg-black/20 flex items-center justify-between text-[11px] text-slate-400">
+        <div id="audit-logs-pagination" class="hidden px-4 sm:px-6 py-3 border-t border-white/10 bg-black/20 items-center justify-between text-[11px] text-slate-400">
           <button id="btn-audit-logs-prev" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold transition">Sebelumnya</button>
           <span id="audit-logs-page" class="font-mono-tech">Halaman 1 / 1</span>
           <button id="btn-audit-logs-next" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold transition">Berikutnya</button>
@@ -613,7 +644,7 @@
             <h3 class="text-sm font-semibold text-white">Kelola kamera CCTV</h3>
             <p class="text-[11px] text-slate-400 mt-0.5">Tambah kamera baru atau ubah data kamera yang tersedia.</p>
           </div>
-          <button id="btn-new-camera" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-[11px] font-semibold text-sky-100 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+          <button id="btn-new-camera" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-[11px] font-semibold text-sky-100 transition focus-visible:outline-2 focus-visible:outline-sky-300">
             Tambah kamera
           </button>
         </div>
@@ -642,7 +673,7 @@
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold text-slate-300">Koordinat kamera</span>
-                <button id="btn-pick-camera-on-map" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[11px] font-semibold text-sky-100 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+                <button id="btn-pick-camera-on-map" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-[11px] font-semibold text-sky-100 transition focus-visible:outline-2 focus-visible:outline-sky-300">
                   Pilih dari Peta
                 </button>
               </div>
@@ -679,7 +710,7 @@
                 </div>
               </div>
               <p id="camera-form-error" class="hidden text-[11px] text-rose-300" role="alert"></p>
-              <button id="btn-save-camera" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 disabled:pointer-events-none text-xs font-bold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300">
+              <button id="btn-save-camera" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 disabled:pointer-events-none text-xs font-bold text-white transition focus-visible:outline-2 focus-visible:outline-sky-300">
                 Simpan kamera
               </button>
             </form>
@@ -714,8 +745,8 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
   <!-- App Scripts -->
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
+  <script type="module" src="js/config.js"></script>
+  <script type="module" src="js/api.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -10,6 +10,10 @@
   box-sizing: border-box;
 }
 
+.is-flex {
+  display: flex;
+}
+
 html,
 body {
   height: 100%;
@@ -81,14 +85,110 @@ body {
   cursor: crosshair !important;
 }
 
-/* Leaflet dark styling */
+/* Leaflet styling */
 .leaflet-container {
   background: #090d16;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-.leaflet-tile-pane {
+#map.dark-basemap .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+}
+
+.leaflet-top.leaflet-right {
+  top: 72px;
+  right: 12px;
+}
+
+.basemap-switcher {
+  display: grid;
+  gap: 3px;
+  min-width: 142px;
+  padding: 8px;
+  border-radius: 14px;
+  pointer-events: auto;
+}
+
+.basemap-switcher__title {
+  margin: 0 0 3px;
+  padding: 0 8px;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.basemap-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.basemap-option:hover {
+  border-color: rgba(148, 163, 184, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+.basemap-option:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 1px;
+}
+
+.basemap-option[aria-pressed="true"] {
+  border-color: rgba(56, 189, 248, 0.28);
+  background: rgba(14, 165, 233, 0.16);
+  color: #e0f2fe;
+}
+
+.basemap-option__indicator {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  border-radius: 50%;
+}
+
+.basemap-option[aria-pressed="true"] .basemap-option__indicator {
+  border-color: #7dd3fc;
+  background: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+}
+
+@media (max-width: 768px) {
+  .leaflet-top.leaflet-right {
+    top: 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .leaflet-top.leaflet-right {
+    right: 8px;
+  }
+
+  .basemap-switcher {
+    min-width: 126px;
+    padding: 6px;
+  }
+
+  .basemap-option {
+    min-height: 32px;
+  }
 }
 
 .leaflet-control-zoom {

@@ -157,6 +157,70 @@
     return payload;
   }
 
+  async function downloadFile(path, options = {}) {
+    const {
+      query = null,
+      accept = 'text/csv, application/json',
+      fallbackFilename = 'laporan-pantaujalur.csv',
+    } = options;
+
+    const url = `${cfg.API_BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}${query ? buildQuery(query) : ''}`;
+    const headers = { Accept: accept };
+    const token = getToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    let response;
+    try {
+      response = await fetch(url, { method: 'GET', headers });
+    } catch {
+      throw new ApiError(
+        'Tidak dapat terhubung ke server API. Pastikan backend aktif di http://127.0.0.1:8000 dan CORS mengizinkan origin ini.',
+        { status: 0, isNetworkError: true }
+      );
+    }
+
+    if (!response.ok) {
+      let payload = null;
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          payload = await response.json();
+        } catch {
+          payload = null;
+        }
+      }
+
+      const defaultMessages = {
+        401: 'Sesi Anda telah berakhir atau belum login. Silakan masuk terlebih dahulu.',
+        403: 'Anda tidak memiliki izin untuk mengekspor laporan.',
+        500: 'Terjadi kesalahan pada server backend.',
+      };
+      const message = (payload && payload.message) || defaultMessages[response.status] || `Gagal mengunduh file (HTTP ${response.status}).`;
+
+      if (response.status === 401 && token) {
+        clearSession();
+        if (onUnauthorizedHandler) {
+          onUnauthorizedHandler(message);
+        }
+      }
+
+      throw new ApiError(message, {
+        status: response.status,
+        errors: (payload && payload.errors) || null,
+        data: payload,
+      });
+    }
+
+    const disposition = response.headers.get('content-disposition') || '';
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+    const filename = match && match[1] ? decodeURIComponent(match[1].trim()) : fallbackFilename;
+    const blob = await response.blob();
+
+    return { blob, filename };
+  }
+
   window.PantauApi = {
     ApiError,
     setUnauthorizedHandler,
@@ -230,6 +294,9 @@
     // Moderation & administration
     getModerationReports(params = {}) {
       return request('/moderation/reports', { method: 'GET', query: params });
+    },
+    exportReportsCsv(params = {}) {
+      return downloadFile('/admin/reports/export', { query: params });
     },
     updateModerationReportStatus(id, data) {
       return request(`/moderation/reports/${id}/status`, { method: 'PATCH', body: data });

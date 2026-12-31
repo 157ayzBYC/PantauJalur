@@ -43,6 +43,12 @@ Route::middleware(['auth:api', 'role:moderator,admin'])
         ]));
     });
 
+Route::middleware(['auth:api', 'role:moderator,admin'])
+    ->prefix('admin')
+    ->group(function (): void {
+        Route::get('reports/export', [ModerationController::class, 'exportReports']);
+    });
+
 Route::middleware(['auth:api', 'role:admin'])->group(function (): void {
     Route::post('cameras', [CameraController::class, 'store']);
     Route::patch('cameras/{camera}', [CameraController::class, 'update']);

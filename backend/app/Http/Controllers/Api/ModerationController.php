@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ModerationController extends Controller
 {
@@ -19,7 +20,101 @@ class ModerationController extends Controller
     {
         /** @var User $user */
         $user = $request->user('api');
-        $reports = Report::query()
+        $reports = $this->filteredReportsQuery($request, $user)
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Antrean moderasi berhasil diambil.',
+            'data' => $reports,
+        ]);
+    }
+
+    public function exportReports(Request $request): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user('api');
+
+        abort_if(
+            $user->role === User::ROLE_MODERATOR && $user->region_id === null,
+            Response::HTTP_FORBIDDEN,
+        );
+
+        $query = $this->filteredReportsQuery($request, $user)
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->latest()
+            ->orderBy('id');
+
+        $filename = 'laporan-pantaujalur-'.now()->format('Ymd-His').'.csv';
+
+        return response()->streamDownload(function () use ($query): void {
+            $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                return;
+            }
+
+            // UTF-8 BOM agar Excel membaca karakter Indonesia dengan benar
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'ID',
+                'Judul',
+                'Deskripsi',
+                'Alamat',
+                'Wilayah',
+                'Kode Wilayah',
+                'Latitude',
+                'Longitude',
+                'Keparahan',
+                'Status',
+                'Tag',
+                'Pelapor',
+                'Konfirmasi',
+                'Vote Selesai',
+                'Kedaluwarsa',
+                'Dibuat',
+                'Diperbarui',
+            ], ',', '"', '\\');
+
+            $query->chunk(200, function ($reports) use ($handle): void {
+                foreach ($reports as $report) {
+                    $tagNames = $report->tags->pluck('name')->implode(', ');
+
+                    fputcsv($handle, [
+                        $report->id,
+                        $this->csvSafe($report->title),
+                        $this->csvSafe($report->description),
+                        $this->csvSafe($report->address_text),
+                        $this->csvSafe($report->region?->name ?? ''),
+                        $this->csvSafe($report->region?->code ?? ''),
+                        $report->latitude,
+                        $report->longitude,
+                        $report->severity,
+                        $report->status,
+                        $this->csvSafe($tagNames),
+                        $this->csvSafe($report->user?->name ?? ''),
+                        $report->confirm_count,
+                        $report->resolved_vote_count,
+                        $report->expires_at?->toIso8601String() ?? '',
+                        $report->created_at?->toIso8601String() ?? '',
+                        $report->updated_at?->toIso8601String() ?? '',
+                    ], ',', '"', '\\');
+                }
+            });
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function filteredReportsQuery(Request $request, User $user): Builder
+    {
+        return Report::query()
             ->with([
                 'user:id,name',
                 'region:id,code,name',
@@ -39,17 +134,18 @@ class ModerationController extends Controller
                         ->orWhere('description', 'like', '%'.$search.'%')
                         ->orWhere('address_text', 'like', '%'.$search.'%');
                 });
-            })
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
-            ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            });
+    }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Antrean moderasi berhasil diambil.',
-            'data' => $reports,
-        ]);
+    private function csvSafe(?string $value): string
+    {
+        $text = (string) ($value ?? '');
+
+        if ($text !== '' && preg_match('/^[=+\-@\t\r]/', $text) === 1 && ! is_numeric($text)) {
+            return "'".$text;
+        }
+
+        return $text;
     }
 
     public function updateReportStatus(UpdateReportStatusRequest $request, int $id): JsonResponse

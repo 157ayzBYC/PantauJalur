@@ -127,6 +127,67 @@ class ModerationApiTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_unauthenticated_csv_export_returns_json_401_for_any_accept_header(): void
+    {
+        foreach (['text/csv', null] as $accept) {
+            $server = $accept === null ? [] : ['HTTP_ACCEPT' => $accept];
+
+            $this->call('GET', '/api/admin/reports/export', [], [], [], $server)
+                ->assertUnauthorized()
+                ->assertJsonPath('success', false)
+                ->assertJsonPath('message', 'Autentikasi diperlukan.');
+        }
+    }
+
+    public function test_csv_export_enforces_roles_and_moderator_region_scope(): void
+    {
+        $malang = $this->createRegion('malang_kota');
+        $batu = $this->createRegion('kota_batu');
+        $malangReport = $this->createReport($malang, ['title' => 'Laporan Malang']);
+        $this->createReport($batu, ['title' => 'Laporan Batu']);
+
+        $warga = $this->createUser('warga-export@example.test', User::ROLE_WARGA);
+        $this->withToken(auth('api')->login($warga))
+            ->get('/api/admin/reports/export')
+            ->assertForbidden();
+
+        $unassignedModerator = $this->createUser(
+            'unassigned-mod-export@example.test',
+            User::ROLE_MODERATOR,
+        );
+        $this->withToken(auth('api')->login($unassignedModerator))
+            ->get('/api/admin/reports/export')
+            ->assertForbidden();
+
+        $moderator = $this->createUser('mod-export@example.test', User::ROLE_MODERATOR, $malang->id);
+        $modToken = auth('api')->login($moderator);
+
+        $modFilteredResponse = $this->withToken($modToken)
+            ->get('/api/admin/reports/export?region_id='.$batu->id);
+        $modFilteredResponse->assertOk();
+        $this->assertStringNotContainsString('Laporan Batu', $modFilteredResponse->streamedContent());
+
+        $modResponse = $this->withToken($modToken)
+            ->get('/api/admin/reports/export');
+
+        $modResponse->assertOk();
+        $this->assertStringContainsString('text/csv', (string) $modResponse->headers->get('content-type'));
+        $this->assertStringContainsString('attachment;', (string) $modResponse->headers->get('content-disposition'));
+        $modCsv = $modResponse->streamedContent();
+        $this->assertStringContainsString('Laporan Malang', $modCsv);
+        $this->assertStringNotContainsString('Laporan Batu', $modCsv);
+
+        $admin = $this->createUser('admin-export@example.test', User::ROLE_ADMIN);
+        $adminResponse = $this->withToken(auth('api')->login($admin))
+            ->get('/api/admin/reports/export');
+
+        $adminResponse->assertOk();
+        $adminCsv = $adminResponse->streamedContent();
+        $this->assertStringContainsString('Laporan Malang', $adminCsv);
+        $this->assertStringContainsString('Laporan Batu', $adminCsv);
+        $this->assertStringContainsString((string) $malangReport->id, $adminCsv);
+    }
+
     public function test_status_validation_and_missing_report_use_json_errors(): void
     {
         $region = $this->createRegion('MOD');
